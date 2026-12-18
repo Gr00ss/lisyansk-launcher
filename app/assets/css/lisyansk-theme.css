@@ -1,0 +1,291 @@
+/*******************************************************************************
+ *                                                                             *
+ * Lisyansk palette                                                            *
+ *                                                                             *
+ * Single accent colour: #fc9c42. This file re-tints the stock styles         *
+ * (including colours applied inline from JS) without touching any artwork.   *
+ *                                                                             *
+ ******************************************************************************/
+
+:root {
+    --li-accent: #fc9c42;
+    --li-accent-dark: #c9701f;
+    --li-accent-deep: #8a4a12;
+    --li-accent-soft: rgba(252, 156, 66, 0.22);
+    --li-accent-faint: rgba(252, 156, 66, 0.10);
+    --li-surface: rgba(52, 27, 8, 0.62);
+    --li-text: #fff4e8;
+}
+
+/* Base text. */
+body, button {
+    color: var(--li-text);
+}
+
+/* Warm tinted surfaces. */
+#welcomeContainer,
+#loginContainer,
+#waitingContainer,
+#settingsContainer,
+#overlayContainer {
+    background: var(--li-surface) !important;
+}
+#frameBar {
+    background-color: rgba(35, 17, 4, 0.85) !important;
+}
+#landingContainer > #lower {
+    background: linear-gradient(to top, rgba(60, 30, 8, 0.85), rgba(252, 156, 66, 0)) !important;
+}
+#landingContainer {
+    background: rgba(252, 156, 66, 0.07) !important;
+}
+
+/* Frame buttons. */
+.frameButton:hover,
+.frameButton:focus,
+.frameButton:active {
+    background: var(--li-accent-soft) !important;
+}
+#frameButton_close:hover,
+#frameButton_close:focus,
+#frameButton_close:active {
+    background: var(--li-accent-dark) !important;
+}
+#frameButtonDarwin_close { background-color: var(--li-accent) !important; }
+#frameButtonDarwin_minimize { background-color: var(--li-accent-dark) !important; }
+#frameButtonDarwin_restoredown { background-color: var(--li-accent-deep) !important; }
+
+/* Hover glows and accents on buttons and labels. */
+#welcomeButton:hover,
+#welcomeButton:focus,
+#loginButton:hover,
+#loginButton:focus,
+#loginCancelButton:hover #loginCancelIcon,
+#loginCancelButton:hover #loginCancelText,
+#loginCancelButton:focus #loginCancelIcon,
+#loginCancelButton:focus #loginCancelText,
+#newsButton:hover #newsButtonText,
+#newsButton:focus #newsButtonText,
+#launch_button:hover,
+#launch_button:focus,
+#server_selection_button:hover,
+#server_selection_button:focus,
+#settingsNavItem:hover,
+#settingsNavItem:focus,
+#settingsNavDone:hover,
+#settingsNavDone:focus,
+#settingsUpdateActionButton:hover,
+#settingsUpdateActionButton:focus,
+#overlayAcknowledge:hover,
+#overlayAcknowledge:focus,
+#newsErrorRetry:focus,
+#newsErrorRetry:hover,
+.settingsAddAuthAccount:hover,
+.settingsAddAuthAccount:focus {
+    text-shadow: 0px 0px 20px var(--li-accent) !important;
+}
+
+/* Login form. */
+.loginField {
+    border-color: var(--li-accent) !important;
+}
+.loginField::-webkit-input-placeholder {
+    color: rgba(255, 244, 232, 0.75) !important;
+}
+.loginErrorSpan {
+    color: var(--li-accent) !important;
+}
+#checkmarkContainer:hover input ~ *,
+#checkmarkContainer input:focus ~ * {
+    color: var(--li-accent);
+    border-color: var(--li-accent);
+}
+#checkmarkContainer .loginCheckmark:after {
+    border-color: var(--li-accent);
+}
+#welcomeImageSeal,
+#loginImageSeal,
+#image_seal,
+#avatarContainer {
+    border-color: var(--li-accent) !important;
+}
+#loginForm a {
+    color: var(--li-accent);
+}
+
+/* Settings: toggles, sliders, inputs, borders. */
+input:checked + .toggleSwitchSlider {
+    background-color: var(--li-accent) !important;
+    border: 1px solid var(--li-accent) !important;
+}
+.rangeSliderBar {
+    background: var(--li-accent) !important;
+}
+.rangeSliderTrack {
+    background: var(--li-accent-dark) !important;
+}
+#settingsContainer input[type=number]:focus,
+#settingsContainer input[type=text]:focus {
+    border-color: var(--li-accent);
+}
+#settingsContainer input[type=number][error] {
+    border-color: var(--li-accent-dark) !important;
+    background: var(--li-accent-faint) !important;
+    color: var(--li-accent) !important;
+}
+.settingsFieldContainer,
+#settingsGameResolutionContainer,
+#settingsMemoryContainer,
+.settingsFileSelContainer,
+.settingsTabHeader {
+    border-bottom-color: var(--li-accent-soft) !important;
+}
+.settingsSelectOptions div:hover,
+.settingsSelectOptions div[selected] {
+    background-color: var(--li-accent-soft) !important;
+}
+.settingsFileSelButton:hover,
+.settingsFileSelButton:focus,
+#settingsDropinFileSystemButton:hover,
+#settingsDropinFileSystemButton:focus,
+#settingsDropinFileSystemButton[drag],
+#settingsShaderpackButton:hover,
+#settingsShaderpackButton:focus,
+#settingsShaderpackButton[drag] {
+    text-shadow: 0px 0px 20px var(--li-accent);
+}
+
+/* Version badges (inline JS colours are overridden). */
+#settingsAboutCurrentVersionCheck,
+#settingsUpdateVersionCheck {
+    background: var(--li-accent) !important;
+    color: var(--li-text) !important;
+}
+#settingsAboutCurrentVersionTitle,
+#settingsUpdateVersionTitle {
+    color: var(--li-accent) !important;
+}
+
+/* Mods tab status indicators. */
+.settingsModStatus {
+    background-color: var(--li-accent-deep) !important;
+}
+.settingsBaseMod[enabled] > .settingsModContent > .settingsModMainWrapper > .settingsModStatus {
+    background-color: var(--li-accent) !important;
+}
+.settingsDropinRemoveButton {
+    color: var(--li-accent) !important;
+}
+.settingsDropinRemoveButton:hover,
+.settingsDropinRemoveButton:focus {
+    text-shadow: 0px 0px 20px var(--li-accent) !important;
+}
+
+/* Account actions. */
+.settingsAuthAccountLogOut {
+    border-color: var(--li-accent-dark) !important;
+    color: var(--li-accent) !important;
+}
+.settingsAuthAccountLogOut:hover,
+.settingsAuthAccountLogOut:focus {
+    box-shadow: 0px 0px 20px var(--li-accent);
+    background: var(--li-accent-soft) !important;
+}
+.settingsAuthAccountLogOut:active {
+    border-color: var(--li-accent-deep) !important;
+    color: var(--li-accent-deep) !important;
+}
+
+/* Server list badges and selection buttons. */
+.serverListingVersion {
+    background: var(--li-accent) !important;
+    color: #2a1405 !important;
+}
+.serverListing[selected] {
+    box-shadow: inset 0 0 0 1px var(--li-accent);
+}
+#serverSelectConfirm,
+#accountSelectConfirm,
+#overlayAcknowledge {
+    border-color: var(--li-accent) !important;
+    color: var(--li-accent) !important;
+}
+
+/* Landing status indicator (the online indicator now reflects the game server). */
+#serverOnlineWrapper {
+    position: relative;
+    display: flex;
+    cursor: pointer;
+}
+#server_online_icon {
+    font-size: 30px;
+    color: var(--li-accent);
+    margin-left: 15px;
+    font-family: 'sans-serif';
+}
+#player_count {
+    color: var(--li-accent);
+    text-shadow: 0px 0px 20px var(--li-accent-soft);
+}
+#serverOnlineTooltip {
+    position: absolute;
+    visibility: hidden;
+    opacity: 0;
+    width: 170px;
+    min-height: 45px;
+    background-color: rgba(35, 17, 4, 0.92);
+    color: var(--li-text);
+    border: 1px solid var(--li-accent-soft);
+    border-radius: 4px;
+    padding: 5px 10px;
+    z-index: 1;
+    font-family: 'Avenir Medium';
+    font-size: 12px;
+    transition: visibility 0s linear 0.25s, opacity 0.25s ease;
+    bottom: calc(100% + 15px);
+    transform: translateX(-50%);
+    margin-left: 50%;
+    box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.8);
+    cursor: default;
+}
+#serverOnlineWrapper:hover #serverOnlineTooltip {
+    visibility: visible;
+    opacity: 1;
+    transition-delay: 0s;
+}
+#serverOnlineTooltipTitle {
+    width: 100%;
+    text-align: center;
+    margin-bottom: 5px;
+    letter-spacing: 1px;
+    color: var(--li-accent);
+}
+#server_status_wrapper {
+    display: inline-flex;
+    width: 110px;
+}
+
+/* Progress, news and miscellaneous accents. */
+#launch_progress[value]::-webkit-progress-value {
+    background-color: var(--li-accent) !important;
+}
+#image_seal_container[update]:before,
+#image_seal_container[update]:after {
+    box-shadow: 0 0 15px var(--li-accent) !important;
+}
+#newsButtonAlert {
+    background: var(--li-accent) !important;
+}
+#newsArticleAuthor {
+    background: var(--li-accent-dark) !important;
+}
+.settingsTab::-webkit-scrollbar-thumb,
+.settingsSelectOptions::-webkit-scrollbar-thumb,
+#newsArticleContentScrollable::-webkit-scrollbar-thumb,
+#serverSelectListScrollable::-webkit-scrollbar-thumb,
+#accountSelectListScrollable::-webkit-scrollbar-thumb {
+    box-shadow: inset 0 0 10px var(--li-accent) !important;
+}
+.mediaDivider {
+    background: var(--li-accent) !important;
+}

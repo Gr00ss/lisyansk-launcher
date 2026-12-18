@@ -1,0 +1,64 @@
+appId: 'xyz.lisyansk.launcher'
+productName: 'Lisyansk Launcher'
+artifactName: 'Lisyansk-Launcher-setup-${version}.${ext}'
+
+copyright: 'Copyright © 2026 Lisyansk'
+
+# GitHub Releases are the update channel: electron-updater reads this
+# configuration from the generated app-update.yml in production builds.
+publish:
+  provider: github
+  owner: Gr00ss
+  repo: lisyansk-launcher
+
+asar: true
+compression: 'maximum'
+
+files:
+  - '!{dist,.gitignore,.vscode,docs,dev-app-update.yml,.nvmrc,eslint.config.mjs}'
+
+extraResources:
+  - 'libraries'
+  # Полный клиентский образ (common/, instances/, distribution.json) пакуется
+  # в установщик. См. docs/DEPLOYMENT.md.
+  - from: 'client'
+    to: 'client'
+    filter:
+      - '**/*'
+
+# Windows Configuration
+win:
+  target:
+    - target: 'nsis'
+      arch: 'x64'
+
+# Windows Installer Configuration
+nsis:
+  oneClick: false
+  perMachine: false
+  allowElevation: true
+  allowToChangeInstallationDirectory: true
+
+# macOS Configuration
+mac:
+  target:
+    - target: 'dmg'
+      arch:
+        - 'x64'
+        - 'arm64'
+  artifactName: 'Lisyansk-Launcher-setup-${version}-${arch}.${ext}'
+  category: 'public.app-category.games'
+
+# Linux Configuration
+linux:
+  target: 'AppImage'
+  maintainer: 'Lisyansk'
+  vendor: 'Lisyansk'
+  synopsis: 'Minecraft Launcher'
+  description: 'Official launcher for the Lisyansk Minecraft server. Ships a complete, uniform client image.'
+  category: 'Game'
+
+
+directories:
+  buildResources: 'build'
+  output: 'dist'

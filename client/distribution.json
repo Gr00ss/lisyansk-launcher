@@ -1,0 +1,17 @@
+{
+  "version": "1.0.0",
+  "servers": [
+    {
+      "id": "lisyansk-main",
+      "name": "Lisyansk",
+      "description": "Main Lisyansk server",
+      "icon": "assets/images/SealCircle.png",
+      "version": "1.0.0",
+      "address": "lisyansk.xyz:25565",
+      "minecraftVersion": "1.20.1",
+      "mainServer": true,
+      "autoconnect": true,
+      "modules": []
+    }
+  ]
+}

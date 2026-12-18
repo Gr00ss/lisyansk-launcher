@@ -1,0 +1,53 @@
+/node_modules/
+/.pnpm/
+/.vs/
+/.vscode/
+/.idea/
+/target/
+/logs/
+/dist/
+/out/
+
+# Package managers
+/pnpm-lock.yaml
+/npm-debug.log*
+/pnpm-debug.log*
+/yarn-error.log*
+/.npmrc
+
+# Build artifacts
+*.exe
+*.msi
+*.dmg
+*.AppImage
+*.deb
+*.rpm
+*.zip
+*.7z
+*.blockmap
+
+# Caches and local state
+.eslintcache
+.cache/
+.tmp/
+*.tmp
+*.log
+logs/
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Environment / secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.pfx
+*.p12
+
+# Client build contents are published to the game server, not committed.
+/client/common/
+/client/instances/
+/client/authlib-injector.jar
+/client/*.zip
+/client-manifest.generated.json

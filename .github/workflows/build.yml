@@ -1,0 +1,76 @@
+name: Build
+
+on: push
+
+jobs:
+  # Delta manifest for the client build published on the project server.
+  # Upload client/ contents to <CLIENT_BASE_URL>/<version>/ and the generated
+  # manifest.json to <CLIENT_BASE_URL>/manifest.json.
+  client-manifest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Bundle authlib-injector agent
+        run: |
+          mkdir -p client
+          curl -fsSL -o client/authlib-injector.jar \
+            https://github.com/yushijinhun/authlib-injector/releases/download/v1.2.8/authlib-injector-1.2.8.jar
+
+      - name: Generate delta manifest
+        env:
+          CLIENT_BASE_URL: https://lisyansk.xyz/client
+        run: node scripts/generate-client-manifest.mjs
+
+      - name: Upload delta manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: client-manifest
+          path: client-manifest.generated.json
+
+  release:
+    runs-on: ${{ matrix.os }}
+
+    permissions:
+      contents: write
+
+    strategy:
+      matrix:
+        os: [macos-latest, ubuntu-latest, windows-latest]
+
+    steps:
+      - name: Check out Git repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+
+      - name: Set up Python
+        uses: actions/setup-python@v6
+        with:
+          python-version: 3.x
+
+      - name: Install Dependencies
+        run: npm ci
+        shell: bash
+
+      - name: Bundle authlib-injector agent
+        shell: bash
+        run: |
+          mkdir -p client
+          curl -fsSL -o client/authlib-injector.jar \
+            https://github.com/yushijinhun/authlib-injector/releases/download/v1.2.8/authlib-injector-1.2.8.jar
+
+      - name: Build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run dist
+        shell: bash
