@@ -1,44 +1,21 @@
 // Requirements
 const os     = require('os')
 const semver = require('semver')
+const launcherVersion = require('../package.json').version
 
 const DropinModUtil  = require('./assets/js/dropinmodutil')
+const SettingsConfig         = require('./assets/js/lisyanskconfig')
+
+/**
+ * Distribution entry for the selected Lisyansk server.
+ */
+async function selectedDistroServer(){
+    return resolveDistroServer(await DistroAPI.getDistribution())
+}
 
 const settingsState = {
     invalid: new Set()
 }
-
-function bindSettingsSelect(){
-    for(let ele of document.getElementsByClassName('settingsSelectContainer')) {
-        const selectedDiv = ele.getElementsByClassName('settingsSelectSelected')[0]
-
-        selectedDiv.onclick = (e) => {
-            e.stopPropagation()
-            closeSettingsSelect(e.target)
-            e.target.nextElementSibling.toggleAttribute('hidden')
-            e.target.classList.toggle('select-arrow-active')
-        }
-    }
-}
-
-function closeSettingsSelect(el){
-    for(let ele of document.getElementsByClassName('settingsSelectContainer')) {
-        const selectedDiv = ele.getElementsByClassName('settingsSelectSelected')[0]
-        const optionsDiv = ele.getElementsByClassName('settingsSelectOptions')[0]
-
-        if(!(selectedDiv === el)) {
-            selectedDiv.classList.remove('select-arrow-active')
-            optionsDiv.setAttribute('hidden', '')
-        }
-    }
-}
-
-/* If the user clicks anywhere outside the select box,
-then close all select boxes: */
-document.addEventListener('click', closeSettingsSelect)
-
-bindSettingsSelect()
-
 
 function bindFileSelectors(){
     for(let ele of document.getElementsByClassName('settingsFileSelButton')){
@@ -196,6 +173,9 @@ function saveSettingsValues(){
                             sFnOpts.push(v.value.trim().split(/\s+/))
                             sFn.apply(null, sFnOpts)
                         }
+                    } else if(cVal === 'JavaExecutable'){
+                        sFnOpts.push(v.value.trim() || null)
+                        sFn.apply(null, sFnOpts)
                     } else {
                         sFnOpts.push(v.value)
                         sFn.apply(null, sFnOpts)
@@ -203,10 +183,6 @@ function saveSettingsValues(){
                 } else if(v.type === 'checkbox'){
                     sFnOpts.push(v.checked)
                     sFn.apply(null, sFnOpts)
-                    // Special Conditions
-                    if(cVal === 'AllowPrerelease'){
-                        changeAllowPrerelease(v.checked)
-                    }
                 }
             } else if(v.tagName === 'DIV'){
                 if(v.classList.contains('rangeSlider')){
@@ -275,9 +251,11 @@ function settingsNavItemListener(ele, fade = true){
     for(let i=0; i<navItems.length; i++){
         if(navItems[i].hasAttribute('selected')){
             navItems[i].removeAttribute('selected')
+            navItems[i].removeAttribute('aria-current')
         }
     }
     ele.setAttribute('selected', '')
+    ele.setAttribute('aria-current', 'true')
     let prevTab = selectedSettingsTab
     selectedSettingsTab = ele.getAttribute('rSc')
 
@@ -320,200 +298,94 @@ function settingsSaveDisabled(v){
     settingsNavDone.disabled = v
 }
 
-function fullSettingsSave() {
+const settingsLogger = LoggerUtil.getLogger('Settings')
+let settingsSaveInProgress = false
+
+async function fullSettingsSave(){
     saveSettingsValues()
     saveModConfiguration()
     ConfigManager.save()
-    saveDropinModConfiguration()
-    saveShaderpackSettings()
+    await saveDropinModConfiguration()
 }
 
-/* Closes the settings view and saves all data. */
-settingsNavDone.onclick = () => {
-    fullSettingsSave()
-    switchView(getCurrentView(), VIEWS.landing)
+function showSettingsSaveError(error, title = 'settings.saveError.title'){
+    settingsLogger.error('Unable to apply settings.', error)
+    setOverlayContent(
+        Lang.queryJS(title),
+        Lang.queryJS('settings.saveError.details'),
+        Lang.queryJS('settings.saveError.acknowledge')
+    )
+    setOverlayHandler(null)
+    toggleOverlay(true)
 }
 
-/**
- * Account Management Tab
- */
-
-const settingsAuthLogger = LoggerUtil.getLogger('Lisyansk Account')
-
-// Bind the add account button (minecrauth is the only supported method).
-document.getElementById('settingsAddLisyanskAccount').onclick = (e) => {
-    loginViewOnCancel = VIEWS.settings
-    loginViewOnSuccess = VIEWS.settings
-    loginCancelEnabled(true)
-    switchView(getCurrentView(), VIEWS.login, 500, 500)
-}
-
-/**
- * Bind functionality for the account selection buttons. If another account
- * is selected, the UI of the previously selected account will be updated.
- */
-function bindAuthAccountSelect(){
-    Array.from(document.getElementsByClassName('settingsAuthAccountSelect')).map((val) => {
-        val.onclick = (e) => {
-            if(val.hasAttribute('selected')){
-                return
-            }
-            const selectBtns = document.getElementsByClassName('settingsAuthAccountSelect')
-            for(let i=0; i<selectBtns.length; i++){
-                if(selectBtns[i].hasAttribute('selected')){
-                    selectBtns[i].removeAttribute('selected')
-                    selectBtns[i].innerHTML = Lang.queryJS('settings.authAccountSelect.selectButton')
-                }
-            }
-            val.setAttribute('selected', '')
-            val.innerHTML = Lang.queryJS('settings.authAccountSelect.selectedButton')
-            setSelectedAccount(val.closest('.settingsAuthAccount').getAttribute('uuid'))
-        }
-    })
-}
-
-/**
- * Bind functionality for the log out button. If the logged out account was
- * the selected account, another account will be selected and the UI will
- * be updated accordingly.
- */
-function bindAuthAccountLogOut(){
-    Array.from(document.getElementsByClassName('settingsAuthAccountLogOut')).map((val) => {
-        val.onclick = (e) => {
-            let isLastAccount = false
-            if(Object.keys(ConfigManager.getAuthAccounts()).length === 1){
-                isLastAccount = true
-                setOverlayContent(
-                    Lang.queryJS('settings.authAccountLogout.lastAccountWarningTitle'),
-                    Lang.queryJS('settings.authAccountLogout.lastAccountWarningMessage'),
-                    Lang.queryJS('settings.authAccountLogout.confirmButton'),
-                    Lang.queryJS('settings.authAccountLogout.cancelButton')
-                )
-                setOverlayHandler(() => {
-                    processLogOut(val, isLastAccount)
-                    toggleOverlay(false)
-                })
-                setDismissHandler(() => {
-                    toggleOverlay(false)
-                })
-                toggleOverlay(true, true)
-            } else {
-                processLogOut(val, isLastAccount)
-            }
-            
-        }
-    })
-}
-
-/**
- * Process a log out.
- *
- * @param {Element} val The log out button element.
- * @param {boolean} isLastAccount If this logout is on the last added account.
- */
-function processLogOut(val, isLastAccount){
-    const parent = val.closest('.settingsAuthAccount')
-    const uuid = parent.getAttribute('uuid')
-    const prevSelAcc = ConfigManager.getSelectedAccount()
-
-    AuthManager.removeLisyanskAccount(uuid).then(() => {
-        settingsAuthLogger.info('Account removed.')
-        if(!isLastAccount && prevSelAcc && uuid === prevSelAcc.uuid){
-            const selAcc = ConfigManager.getSelectedAccount()
-            if(selAcc){
-                refreshAuthAccountSelected(selAcc.uuid)
-                updateSelectedAccount(selAcc)
-                validateSelectedAccount()
-            }
-        }
-        if(isLastAccount) {
-            loginCancelEnabled(false)
-            loginViewOnSuccess = VIEWS.settings
-            loginViewOnCancel = VIEWS.settings
-            switchView(getCurrentView(), VIEWS.login)
-        }
-    })
-    $(parent).fadeOut(250, () => {
-        parent.remove()
-    })
-}
-
-/**
- * Refreshes the status of the selected account on the auth account
- * elements.
- * 
- * @param {string} uuid The UUID of the new selected account.
- */
-function refreshAuthAccountSelected(uuid){
-    Array.from(document.getElementsByClassName('settingsAuthAccount')).map((val) => {
-        const selBtn = val.getElementsByClassName('settingsAuthAccountSelect')[0]
-        if(uuid === val.getAttribute('uuid')){
-            selBtn.setAttribute('selected', '')
-            selBtn.innerHTML = Lang.queryJS('settings.authAccountSelect.selectedButton')
-        } else {
-            if(selBtn.hasAttribute('selected')){
-                selBtn.removeAttribute('selected')
-            }
-            selBtn.innerHTML = Lang.queryJS('settings.authAccountSelect.selectButton')
-        }
-    })
-}
-
-const settingsCurrentLisyanskAccounts = document.getElementById('settingsCurrentLisyanskAccounts')
-
-/**
- * Add auth account elements for each one stored in the authentication database.
- */
-function populateAuthAccounts(){
-    const authAccounts = ConfigManager.getAuthAccounts()
-    const authKeys = Object.keys(authAccounts)
-    if(authKeys.length === 0){
-        settingsCurrentLisyanskAccounts.innerHTML = ''
+settingsNavDone.onclick = async () => {
+    if(settingsSaveInProgress){
         return
     }
-    const selectedAcc = ConfigManager.getSelectedAccount()
-    const selectedUUID = selectedAcc ? selectedAcc.uuid : null
-
-    let accountStr = ''
-
-    authKeys.forEach((val) => {
-        const acc = authAccounts[val]
-
-        accountStr += `<div class="settingsAuthAccount" uuid="${acc.uuid}">
-            <div class="settingsAuthAccountLeft">
-                <img class="settingsAuthAccountImage" alt="${acc.displayName}" src="https://mc-heads.net/body/${acc.uuid}/60">
-            </div>
-            <div class="settingsAuthAccountRight">
-                <div class="settingsAuthAccountDetails">
-                    <div class="settingsAuthAccountDetailPane">
-                        <div class="settingsAuthAccountDetailTitle">${Lang.queryJS('settings.authAccountPopulate.username')}</div>
-                        <div class="settingsAuthAccountDetailValue">${acc.displayName}</div>
-                    </div>
-                    <div class="settingsAuthAccountDetailPane">
-                        <div class="settingsAuthAccountDetailTitle">${Lang.queryJS('settings.authAccountPopulate.uuid')}</div>
-                        <div class="settingsAuthAccountDetailValue">${acc.uuid}</div>
-                    </div>
-                </div>
-                <div class="settingsAuthAccountActions">
-                    <button class="settingsAuthAccountSelect" ${selectedUUID === acc.uuid ? 'selected>' + Lang.queryJS('settings.authAccountPopulate.selectedAccount') : '>' + Lang.queryJS('settings.authAccountPopulate.selectAccount')}</button>
-                    <div class="settingsAuthAccountWrapper">
-                        <button class="settingsAuthAccountLogOut">${Lang.queryJS('settings.authAccountPopulate.logout')}</button>
-                    </div>
-                </div>
-            </div>
-        </div>`
-    })
-
-    settingsCurrentLisyanskAccounts.innerHTML = accountStr
+    settingsSaveInProgress = true
+    settingsSaveDisabled(true)
+    try {
+        await fullSettingsSave()
+        switchView(VIEWS.settings, VIEWS.landing)
+    } catch (error) {
+        showSettingsSaveError(error)
+    } finally {
+        settingsSaveInProgress = false
+        settingsSaveDisabled(settingsState.invalid.size > 0)
+    }
 }
 
-/**
- * Prepare the accounts tab for display.
- */
-function prepareAccountsTab() {
-    populateAuthAccounts()
-    bindAuthAccountSelect()
-    bindAuthAccountLogOut()
+/* Account management */
+
+const settingsLisyanskAccount = document.getElementById('settingsLisyanskAccount')
+const settingsLisyanskLogOut = document.getElementById('settingsLisyanskLogOut')
+
+settingsLisyanskLogOut.onclick = () => {
+    const account = ConfigManager.getSelectedAccount()
+    if(account == null){
+        return
+    }
+    setOverlayContent(
+        Lang.queryJS('settings.authAccountLogout.title'),
+        Lang.queryJS('settings.authAccountLogout.message'),
+        Lang.queryJS('settings.authAccountLogout.confirmButton'),
+        Lang.queryJS('settings.authAccountLogout.cancelButton')
+    )
+    setOverlayHandler(async () => {
+        settingsLisyanskLogOut.disabled = true
+        document.getElementById('overlayAcknowledge').disabled = true
+        document.getElementById('overlayDismiss').disabled = true
+        try {
+            await AuthManager.removeLisyanskAccount(account.uuid)
+            updateSelectedAccount(null)
+            prepareAccountsTab()
+            loginCancelEnabled(false)
+            loginViewOnSuccess = VIEWS.landing
+            loginViewOnCancel = VIEWS.login
+            toggleOverlay(false)
+            switchView(VIEWS.settings, VIEWS.login)
+        } catch (error) {
+            showSettingsSaveError(error, 'settings.authAccountLogout.failureTitle')
+        } finally {
+            settingsLisyanskLogOut.disabled = false
+            document.getElementById('overlayAcknowledge').disabled = false
+            document.getElementById('overlayDismiss').disabled = false
+        }
+    })
+    setDismissHandler(null)
+    toggleOverlay(true, true)
+}
+
+function prepareAccountsTab(){
+    const account = ConfigManager.getSelectedAccount()
+    settingsLisyanskAccount.hidden = account == null
+    if(account == null){
+        return
+    }
+    document.getElementById('settingsLisyanskAccountImage').src = `https://mc-heads.net/body/${encodeURIComponent(account.uuid)}/60`
+    document.getElementById('settingsLisyanskAccountName').textContent = account.displayName
+    document.getElementById('settingsLisyanskAccountId').textContent = account.uuid
 }
 
 /**
@@ -544,12 +416,9 @@ const settingsModsContainer = document.getElementById('settingsModsContainer')
  * Resolve and update the mods on the UI.
  */
 async function resolveModsForUI(){
-    const serv = ConfigManager.getSelectedServer()
-
-    const distro = await DistroAPI.getDistribution()
-    const servConf = ConfigManager.getModConfiguration(serv)
-
-    const modStr = parseModulesForUI(distro.getServerById(serv).modules, false, servConf.mods)
+    const server = await selectedDistroServer()
+    const servConf = ConfigManager.getModConfiguration(ConfigManager.getSelectedServer())
+    const modStr = parseModulesForUI(server?.modules ?? [], false, servConf?.mods ?? {})
 
     document.getElementById('settingsReqModsContent').innerHTML = modStr.reqMods
     document.getElementById('settingsOptModsContent').innerHTML = modStr.optMods
@@ -651,8 +520,9 @@ function bindModsToggleSwitch(){
 function saveModConfiguration(){
     const serv = ConfigManager.getSelectedServer()
     const modConf = ConfigManager.getModConfiguration(serv)
-    modConf.mods = _saveModConfiguration(modConf.mods)
-    ConfigManager.setModConfiguration(serv, modConf)
+    if(modConf != null){
+        _saveModConfiguration(modConf.mods)
+    }
 }
 
 /**
@@ -662,18 +532,18 @@ function saveModConfiguration(){
  */
 function _saveModConfiguration(modConf){
     for(let m of Object.entries(modConf)){
-        const tSwitch = settingsModsContainer.querySelectorAll(`[formod='${m[0]}']`)
-        if(!tSwitch[0].hasAttribute('dropin')){
+        const tSwitch = settingsModsContainer.querySelector(`[formod='${CSS.escape(m[0])}']:not([dropin])`)
+        if(tSwitch != null){
             if(typeof m[1] === 'boolean'){
-                modConf[m[0]] = tSwitch[0].checked
-            } else {
-                if(m[1] != null){
-                    if(tSwitch.length > 0){
-                        modConf[m[0]].value = tSwitch[0].checked
-                    }
-                    modConf[m[0]].mods = _saveModConfiguration(modConf[m[0]].mods)
+                modConf[m[0]] = tSwitch.checked
+            } else if(m[1] != null){
+                if(typeof m[1].value === 'boolean'){
+                    modConf[m[0]].value = tSwitch.checked
                 }
+                _saveModConfiguration(m[1].mods)
             }
+        } else if(m[1]?.mods){
+            _saveModConfiguration(m[1].mods)
         }
     }
     return modConf
@@ -689,13 +559,13 @@ let CACHE_DROPIN_MODS
  * populate the results onto the UI.
  */
 async function resolveDropinModsForUI(){
-    const serv = (await DistroAPI.getDistribution()).getServerById(ConfigManager.getSelectedServer())
-    CACHE_SETTINGS_MODS_DIR = path.join(ConfigManager.getInstanceDirectory(), serv.rawServer.id, 'mods')
+    const serv = await selectedDistroServer()
+    CACHE_SETTINGS_MODS_DIR = path.join(ConfigManager.getInstanceDirectory(), ConfigManager.getSelectedServer(), 'mods')
     CACHE_DROPIN_MODS = DropinModUtil.scanForDropinMods(CACHE_SETTINGS_MODS_DIR, serv.rawServer.minecraftVersion)
 
     let dropinMods = ''
 
-    for(dropin of CACHE_DROPIN_MODS){
+    for(const dropin of CACHE_DROPIN_MODS){
         dropinMods += `<div id="${dropin.fullName}" class="settingsBaseMod settingsDropinMod" ${!dropin.disabled ? 'enabled' : ''}>
                     <div class="settingsModContent">
                         <div class="settingsModMainWrapper">
@@ -777,23 +647,18 @@ function bindDropinModFileSystemButton(){
  * Save drop-in mod states. Enabling and disabling is just a matter
  * of adding/removing the .disabled extension.
  */
-function saveDropinModConfiguration(){
-    for(dropin of CACHE_DROPIN_MODS){
+async function saveDropinModConfiguration(){
+    for(const dropin of CACHE_DROPIN_MODS ?? []){
         const dropinUI = document.getElementById(dropin.fullName)
         if(dropinUI != null){
             const dropinUIEnabled = dropinUI.hasAttribute('enabled')
             if(DropinModUtil.isDropinModEnabled(dropin.fullName) != dropinUIEnabled){
-                DropinModUtil.toggleDropinMod(CACHE_SETTINGS_MODS_DIR, dropin.fullName, dropinUIEnabled).catch(err => {
-                    if(!isOverlayVisible()){
-                        setOverlayContent(
-                            Lang.queryJS('settings.dropinMods.failedToggleTitle'),
-                            err.message,
-                            Lang.queryJS('settings.dropinMods.okButton')
-                        )
-                        setOverlayHandler(null)
-                        toggleOverlay(true)
-                    }
-                })
+                const newName = await DropinModUtil.toggleDropinMod(CACHE_SETTINGS_MODS_DIR, dropin.fullName, dropinUIEnabled)
+                dropin.fullName = newName
+                dropin.disabled = !dropinUIEnabled
+                dropinUI.id = newName
+                dropinUI.querySelector('[formod]').setAttribute('formod', newName)
+                dropinUI.querySelector('[remmod]').setAttribute('remmod', newName)
             }
         }
     }
@@ -802,11 +667,9 @@ function saveDropinModConfiguration(){
 // Refresh the drop-in mods when F5 is pressed.
 // Only active on the mods tab.
 document.addEventListener('keydown', async (e) => {
-    if(getCurrentView() === VIEWS.settings && selectedSettingsTab === 'settingsTabMods'){
+    if(getCurrentView() === VIEWS.settings && selectedSettingsTab === 'settingsTabMods' && !isOverlayVisible() && !settingsSaveInProgress){
         if(e.key === 'F5'){
             await reloadDropinMods()
-            saveShaderpackSettings()
-            await resolveShaderpacksForUI()
         }
     }
 })
@@ -818,104 +681,33 @@ async function reloadDropinMods(){
     bindModsToggleSwitch()
 }
 
-// Shaderpack
-
-let CACHE_SETTINGS_INSTANCE_DIR
-let CACHE_SHADERPACKS
-let CACHE_SELECTED_SHADERPACK
-
-/**
- * Load shaderpack information.
- */
-async function resolveShaderpacksForUI(){
-    const serv = (await DistroAPI.getDistribution()).getServerById(ConfigManager.getSelectedServer())
-    CACHE_SETTINGS_INSTANCE_DIR = path.join(ConfigManager.getInstanceDirectory(), serv.rawServer.id)
-    CACHE_SHADERPACKS = DropinModUtil.scanForShaderpacks(CACHE_SETTINGS_INSTANCE_DIR)
-    CACHE_SELECTED_SHADERPACK = DropinModUtil.getEnabledShaderpack(CACHE_SETTINGS_INSTANCE_DIR)
-
-    setShadersOptions(CACHE_SHADERPACKS, CACHE_SELECTED_SHADERPACK)
-}
-
-function setShadersOptions(arr, selected){
-    const cont = document.getElementById('settingsShadersOptions')
-    cont.innerHTML = ''
-    for(let opt of arr) {
-        const d = document.createElement('DIV')
-        d.innerHTML = opt.name
-        d.setAttribute('value', opt.fullName)
-        if(opt.fullName === selected) {
-            d.setAttribute('selected', '')
-            document.getElementById('settingsShadersSelected').innerHTML = opt.name
-        }
-        d.addEventListener('click', function(e) {
-            this.parentNode.previousElementSibling.innerHTML = this.innerHTML
-            for(let sib of this.parentNode.children){
-                sib.removeAttribute('selected')
-            }
-            this.setAttribute('selected', '')
-            closeSettingsSelect()
-        })
-        cont.appendChild(d)
-    }
-}
-
-function saveShaderpackSettings(){
-    let sel = 'OFF'
-    for(let opt of document.getElementById('settingsShadersOptions').childNodes){
-        if(opt.hasAttribute('selected')){
-            sel = opt.getAttribute('value')
-        }
-    }
-    DropinModUtil.setEnabledShaderpack(CACHE_SETTINGS_INSTANCE_DIR, sel)
-}
-
-function bindShaderpackButton() {
-    const spBtn = document.getElementById('settingsShaderpackButton')
-    spBtn.onclick = () => {
-        const p = path.join(CACHE_SETTINGS_INSTANCE_DIR, 'shaderpacks')
-        DropinModUtil.validateDir(p)
-        shell.openPath(p)
-    }
-    spBtn.ondragenter = e => {
-        e.dataTransfer.dropEffect = 'move'
-        spBtn.setAttribute('drag', '')
-        e.preventDefault()
-    }
-    spBtn.ondragover = e => {
-        e.preventDefault()
-    }
-    spBtn.ondragleave = e => {
-        spBtn.removeAttribute('drag')
-    }
-
-    spBtn.ondrop = async e => {
-        spBtn.removeAttribute('drag')
-        e.preventDefault()
-
-        DropinModUtil.addShaderpacks(e.dataTransfer.files, CACHE_SETTINGS_INSTANCE_DIR)
-        saveShaderpackSettings()
-        await resolveShaderpacksForUI()
-    }
-}
-
 // Server status bar functions.
+
+function updateSettingsMinecraftVersion(serverId){
+    for(const badge of document.querySelectorAll('.settingsSelServContent .serverListingVersion')){
+        if(badge.dataset.serverId === serverId){
+            badge.textContent = reportedMinecraftVersions.get(serverId) ?? badge.dataset.clientVersion
+        }
+    }
+}
 
 /**
  * Load the currently selected server information onto the mods tab.
  */
 async function loadSelectedServerOnModsTab(){
-    const serv = (await DistroAPI.getDistribution()).getServerById(ConfigManager.getSelectedServer())
+    const serv = await selectedDistroServer()
+    const selected = SettingsConfig.getServer(ConfigManager.getSelectedServer()) || SettingsConfig.SERVERS[0]
 
     for(const el of document.getElementsByClassName('settingsSelServContent')) {
         el.innerHTML = `
             <img class="serverListingImg" src="${serv.rawServer.icon}"/>
             <div class="serverListingDetails">
-                <span class="serverListingName">${serv.rawServer.name}</span>
-                <span class="serverListingDescription">${serv.rawServer.description}</span>
+                <span class="serverListingName">${selected.name}</span>
+                <span class="serverListingDescription">${selected.address}</span>
                 <div class="serverListingInfo">
-                    <div class="serverListingVersion">${serv.rawServer.minecraftVersion}</div>
-                    <div class="serverListingRevision">${serv.rawServer.version}</div>
-                    ${serv.rawServer.mainServer ? `<div class="serverListingStarWrapper">
+                    <div class="serverListingVersion" title="${Lang.queryJS('settings.serverListing.minecraftVersion')}"></div>
+                    <div class="serverListingRevision" title="${Lang.queryJS('settings.serverListing.launcherVersion')}">${launcherVersion}</div>
+                    ${selected.id === SettingsConfig.DEFAULT_SERVER_ID ? `<div class="serverListingStarWrapper">
                         <svg id="Layer_1" viewBox="0 0 107.45 104.74" width="20px" height="20px">
                             <defs>
                                 <style>.cls-1{fill:#fff;}.cls-2{fill:none;stroke:#fff;stroke-miterlimit:10;}</style>
@@ -928,36 +720,19 @@ async function loadSelectedServerOnModsTab(){
                 </div>
             </div>
         `
+        const badge = el.querySelector('.serverListingVersion')
+        badge.dataset.serverId = selected.id
+        badge.dataset.clientVersion = serv.rawServer.minecraftVersion || SettingsConfig.DEFAULT_MINECRAFT_VERSION
     }
+    updateSettingsMinecraftVersion(selected.id)
 }
 
 // Bind functionality to the server switch button.
 Array.from(document.getElementsByClassName('settingsSwitchServerButton')).forEach(el => {
     el.addEventListener('click', async e => {
-        e.target.blur()
-        await toggleServerSelection(true)
+        await toggleServerSelection(true, e.currentTarget)
     })
 })
-
-/**
- * Save mod configuration for the current selected server.
- */
-function saveAllModConfigurations(){
-    saveModConfiguration()
-    ConfigManager.save()
-    saveDropinModConfiguration()
-}
-
-/**
- * Function to refresh the current tab whenever the selected
- * server is changed.
- */
-function animateSettingsTabRefresh(){
-    $(`#${selectedSettingsTab}`).fadeOut(500, async () => {
-        await prepareSettings()
-        $(`#${selectedSettingsTab}`).fadeIn(500)
-    })
-}
 
 /**
  * Prepare the Mods tab for display.
@@ -965,10 +740,8 @@ function animateSettingsTabRefresh(){
 async function prepareModsTab(first){
     await resolveModsForUI()
     await resolveDropinModsForUI()
-    await resolveShaderpacksForUI()
     bindDropinModsRemoveButton()
     bindDropinModFileSystemButton()
-    bindShaderpackButton()
     bindModsToggleSwitch()
     await loadSelectedServerOnModsTab()
 }
@@ -985,8 +758,6 @@ const settingsMinRAMLabel     = document.getElementById('settingsMinRAMLabel')
 const settingsMemoryTotal     = document.getElementById('settingsMemoryTotal')
 const settingsMemoryAvail     = document.getElementById('settingsMemoryAvail')
 const settingsJavaExecDetails = document.getElementById('settingsJavaExecDetails')
-const settingsJavaReqDesc     = document.getElementById('settingsJavaReqDesc')
-const settingsJvmOptsLink     = document.getElementById('settingsJvmOptsLink')
 
 // Bind on change event for min memory container.
 settingsMinRAMRange.onchange = (e) => {
@@ -1097,13 +868,14 @@ function bindRangeSlider(){
             document.onmousemove = (e) => {
 
                 // Distance from the beginning of the bar in pixels.
-                const diff = e.pageX - v.offsetLeft - track.offsetWidth/2
+                const bounds = v.getBoundingClientRect()
+                const diff = e.clientX - bounds.left
                 
                 // Don't move the track off the bar.
-                if(diff >= 0 && diff <= v.offsetWidth-track.offsetWidth/2){
+                if(diff >= 0 && diff <= bounds.width){
 
                     // Convert the difference to a percentage.
-                    const perc = (diff/v.offsetWidth)*100
+                    const perc = (diff/bounds.width)*100
                     // Calculate the percentage of the closest notch.
                     const notch = Number(perc/sliderMeta.inc).toFixed(0)*sliderMeta.inc
 
@@ -1169,7 +941,7 @@ function populateMemoryStatus(){
  * @param {string} execPath The executable path to populate against.
  */
 async function populateJavaExecDetails(execPath){
-    const server = (await DistroAPI.getDistribution()).getServerById(ConfigManager.getSelectedServer())
+    const server = await selectedDistroServer()
 
     const details = await validateSelectedJvm(ensureJavaDirIsRoot(execPath), server.effectiveJavaOptions.supported)
 
@@ -1177,27 +949,6 @@ async function populateJavaExecDetails(execPath){
         settingsJavaExecDetails.innerHTML = Lang.queryJS('settings.java.selectedJava', { version: details.semverStr, vendor: details.vendor })
     } else {
         settingsJavaExecDetails.innerHTML = Lang.queryJS('settings.java.invalidSelection')
-    }
-}
-
-function populateJavaReqDesc(server) {
-    settingsJavaReqDesc.innerHTML = Lang.queryJS('settings.java.requiresJava', { major: server.effectiveJavaOptions.suggestedMajor })
-}
-
-function populateJvmOptsLink(server) {
-    const major = server.effectiveJavaOptions.suggestedMajor
-    settingsJvmOptsLink.innerHTML = Lang.queryJS('settings.java.availableOptions', { major: major })
-    if(major >= 12) {
-        settingsJvmOptsLink.href = `https://docs.oracle.com/en/java/javase/${major}/docs/specs/man/java.html#extra-options-for-java`
-    }
-    else if(major >= 11) {
-        settingsJvmOptsLink.href = 'https://docs.oracle.com/en/java/javase/11/tools/java.html#GUID-3B1CE181-CD30-4178-9602-230B800D4FAE'
-    }
-    else if(major >= 9) {
-        settingsJvmOptsLink.href = `https://docs.oracle.com/javase/${major}/tools/java.htm`
-    }
-    else {
-        settingsJvmOptsLink.href = `https://docs.oracle.com/javase/${major}/docs/technotes/tools/${process.platform === 'win32' ? 'windows' : 'unix'}/java.html`
     }
 }
 
@@ -1217,12 +968,10 @@ function bindMinMaxRam(server) {
  * Prepare the Java tab for display.
  */
 async function prepareJavaTab(){
-    const server = (await DistroAPI.getDistribution()).getServerById(ConfigManager.getSelectedServer())
+    const server = await selectedDistroServer()
     bindMinMaxRam(server)
     bindRangeSlider(server)
     populateMemoryStatus()
-    populateJavaReqDesc(server)
-    populateJvmOptsLink(server)
 }
 
 /**
@@ -1277,7 +1026,7 @@ function populateVersionInformation(version, valueElement, titleElement, checkEl
  * Retrieve the version information and display it on the UI.
  */
 function populateAboutVersionInformation(){
-    populateVersionInformation(remote.app.getVersion(), document.getElementById('settingsAboutCurrentVersionValue'), document.getElementById('settingsAboutCurrentVersionTitle'), document.getElementById('settingsAboutCurrentVersionCheck'))
+    populateVersionInformation(launcherVersion, document.getElementById('settingsAboutCurrentVersionValue'), document.getElementById('settingsAboutCurrentVersionTitle'), document.getElementById('settingsAboutCurrentVersionCheck'))
 }
 
 /**
@@ -1288,7 +1037,7 @@ function populateReleaseNotes(){
     $.ajax({
         url: 'https://github.com/Gr00ss/lisyansk-launcher/releases.atom',
         success: (data) => {
-            const version = 'v' + remote.app.getVersion()
+            const version = 'v' + launcherVersion
             const entries = $(data).find('entry')
             
             for(let i=0; i<entries.length; i++){
@@ -1370,7 +1119,7 @@ function populateSettingsUpdateInformation(data){
     } else {
         settingsUpdateTitle.innerHTML = Lang.queryJS('settings.updates.latestVersionTitle')
         settingsUpdateChangelogCont.style.display = 'none'
-        populateVersionInformation(remote.app.getVersion(), settingsUpdateVersionValue, settingsUpdateVersionTitle, settingsUpdateVersionCheck)
+        populateVersionInformation(launcherVersion, settingsUpdateVersionValue, settingsUpdateVersionTitle, settingsUpdateVersionCheck)
         settingsUpdateButtonStatus(Lang.queryJS('settings.updates.checkForUpdatesButton'), false, () => {
             if(!isDev){
                 ipcRenderer.send('autoUpdateAction', 'checkForUpdate')

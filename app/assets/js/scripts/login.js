@@ -13,120 +13,81 @@ const loginEmailError       = document.getElementById('loginEmailError')
 const loginUsername         = document.getElementById('loginUsername')
 const loginPasswordError    = document.getElementById('loginPasswordError')
 const loginPassword         = document.getElementById('loginPassword')
-const checkmarkContainer    = document.getElementById('checkmarkContainer')
 const loginRememberOption   = document.getElementById('loginRememberOption')
 const loginButton           = document.getElementById('loginButton')
+const loginButtonLabel      = document.getElementById('loginButtonLabel')
 const loginForm             = document.getElementById('loginForm')
 
 const loginLogger = LoggerUtil.getLogger('Lisyansk Login')
 
 // Control variables.
-let lu = false, lp = false
+let submitting = false
 
 /**
  * Show a login error.
  */
-function showError(element, value){
-    element.innerHTML = value
-    element.style.opacity = 1
-}
-
-/**
- * Shake a login error to add emphasis.
- */
-function shakeError(element){
-    if(element.style.opacity == 1){
-        element.classList.remove('shake')
-        void element.offsetWidth
-        element.classList.add('shake')
-    }
+function setLoginError(input, element, message){
+    element.textContent = message
+    input.setAttribute('aria-invalid', String(Boolean(message)))
 }
 
 /**
  * Validate that the username field is neither empty nor invalid.
  */
-function validateEmail(value){
-    if(value){
-        if(!basicEmail.test(value) && !validUsername.test(value)){
-            showError(loginEmailError, Lang.queryJS('login.error.invalidValue'))
-            loginDisabled(true)
-            lu = false
-        } else {
-            loginEmailError.style.opacity = 0
-            lu = true
-            if(lp){
-                loginDisabled(false)
-            }
-        }
-    } else {
-        lu = false
-        showError(loginEmailError, Lang.queryJS('login.error.requiredValue'))
-        loginDisabled(true)
-    }
+function isUsernameValid(){
+    const value = loginUsername.value.trim()
+    return basicEmail.test(value) || validUsername.test(value)
 }
 
-/**
- * Validate that the password field is not empty.
- */
-function validatePassword(value){
-    if(value){
-        loginPasswordError.style.opacity = 0
-        lp = true
-        if(lu){
-            loginDisabled(false)
-        }
-    } else {
-        lp = false
-        showError(loginPasswordError, Lang.queryJS('login.error.invalidValue'))
-        loginDisabled(true)
-    }
+function updateLoginButton(){
+    loginButton.disabled = submitting || !isUsernameValid() || !loginPassword.value
 }
 
-// Emphasize errors with shake when focus is lost.
-loginUsername.addEventListener('focusout', (e) => {
-    validateEmail(e.target.value)
-    shakeError(loginEmailError)
-})
-loginPassword.addEventListener('focusout', (e) => {
-    validatePassword(e.target.value)
-    shakeError(loginPasswordError)
-})
-
-// Validate input for each field.
-loginUsername.addEventListener('input', (e) => {
-    validateEmail(e.target.value)
-})
-loginPassword.addEventListener('input', (e) => {
-    validatePassword(e.target.value)
-})
-
-function loginDisabled(v){
-    if(loginButton.disabled !== v){
-        loginButton.disabled = v
-    }
+function validateLoginUsername(){
+    const errorKey = loginUsername.value.trim() ? 'login.error.invalidValue' : 'login.error.requiredValue'
+    setLoginError(loginUsername, loginEmailError, isUsernameValid() ? '' : Lang.queryJS(errorKey))
+    updateLoginButton()
 }
 
-function loginLoading(v){
-    if(v){
-        loginButton.setAttribute('loading', v)
-        loginButton.innerHTML = loginButton.innerHTML.replace(Lang.queryJS('login.login'), Lang.queryJS('login.loggingIn'))
-    } else {
-        loginButton.removeAttribute('loading')
-        loginButton.innerHTML = loginButton.innerHTML.replace(Lang.queryJS('login.loggingIn'), Lang.queryJS('login.login'))
+loginUsername.addEventListener('focusout', validateLoginUsername)
+loginPassword.addEventListener('focusout', () => {
+    setLoginError(loginPassword, loginPasswordError, loginPassword.value ? '' : Lang.queryJS('login.error.requiredValue'))
+    updateLoginButton()
+})
+
+loginUsername.addEventListener('input', () => {
+    if(isUsernameValid()){
+        setLoginError(loginUsername, loginEmailError, '')
     }
+    updateLoginButton()
+})
+loginPassword.addEventListener('input', () => {
+    if(loginPassword.value){
+        setLoginError(loginPassword, loginPasswordError, '')
+    }
+    updateLoginButton()
+})
+
+function setLoginState(state){
+    loginButton.toggleAttribute('loading', state === 'loggingIn')
+    loginButtonLabel.textContent = Lang.queryJS(`login.${state}`)
 }
 
 function formDisabled(v){
-    loginDisabled(v)
+    submitting = v
     loginCancelButton.disabled = v
     loginUsername.disabled = v
     loginPassword.disabled = v
-    if(v){
-        checkmarkContainer.setAttribute('disabled', v)
-    } else {
-        checkmarkContainer.removeAttribute('disabled')
-    }
     loginRememberOption.disabled = v
+    updateLoginButton()
+}
+
+function resetLoginFields(){
+    loginUsername.value = ''
+    loginPassword.value = ''
+    setLoginError(loginUsername, loginEmailError, '')
+    setLoginError(loginPassword, loginPasswordError, '')
+    updateLoginButton()
 }
 
 let loginViewOnSuccess = VIEWS.landing
@@ -141,10 +102,9 @@ function loginCancelEnabled(val){
     }
 }
 
-loginCancelButton.onclick = (e) => {
+loginCancelButton.onclick = () => {
     switchView(getCurrentView(), loginViewOnCancel, 500, 500, () => {
-        loginUsername.value = ''
-        loginPassword.value = ''
+        resetLoginFields()
         loginCancelEnabled(false)
         if(loginViewCancelHandler != null){
             loginViewCancelHandler()
@@ -153,19 +113,27 @@ loginCancelButton.onclick = (e) => {
     })
 }
 
-// Disable default form behavior.
-loginForm.onsubmit = () => { return false }
+/**
+ * The user enters only the local part (e.g. "revenant"). The domain is added
+ * automatically; a full email typed by hand is left as-is.
+ */
+function normalizeUsername(value) {
+    const trimmed = value.trim()
+    if (!trimmed || trimmed.includes('@')) return trimmed
+    return `${trimmed}@lisyansk.xyz`
+}
 
-// Bind login button behavior.
-loginButton.addEventListener('click', () => {
+loginForm.addEventListener('submit', event => {
+    event.preventDefault()
+    if(submitting || !isUsernameValid() || !loginPassword.value){
+        return
+    }
     formDisabled(true)
-    loginLoading(true)
+    setLoginState('loggingIn')
 
-    AuthManager.addLisyanskAccount(loginUsername.value, loginPassword.value).then((value) => {
+    AuthManager.addLisyanskAccount(normalizeUsername(loginUsername.value), loginPassword.value).then((value) => {
         updateSelectedAccount(value)
-        loginButton.innerHTML = loginButton.innerHTML.replace(Lang.queryJS('login.loggingIn'), Lang.queryJS('login.success'))
-        $('.circle-loader').toggleClass('load-complete')
-        $('.checkmark').toggle()
+        setLoginState('success')
         setTimeout(() => {
             switchView(VIEWS.login, loginViewOnSuccess, 500, 500, async () => {
                 if(loginViewOnSuccess === VIEWS.settings){
@@ -174,17 +142,13 @@ loginButton.addEventListener('click', () => {
                 loginViewOnSuccess = VIEWS.landing
                 loginCancelEnabled(false)
                 loginViewCancelHandler = null
-                loginUsername.value = ''
-                loginPassword.value = ''
-                $('.circle-loader').toggleClass('load-complete')
-                $('.checkmark').toggle()
-                loginLoading(false)
-                loginButton.innerHTML = loginButton.innerHTML.replace(Lang.queryJS('login.success'), Lang.queryJS('login.login'))
+                resetLoginFields()
+                setLoginState('login')
                 formDisabled(false)
             })
         }, 1000)
     }).catch((displayableError) => {
-        loginLoading(false)
+        setLoginState('login')
 
         const isDisplayable = displayableError
             && displayableError.displayable === true
@@ -203,6 +167,7 @@ loginButton.addEventListener('click', () => {
         setOverlayHandler(() => {
             formDisabled(false)
             toggleOverlay(false)
+            loginPassword.focus()
         })
         toggleOverlay(true)
     })

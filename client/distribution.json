@@ -8,8 +8,20 @@
       "icon": "assets/images/SealCircle.png",
       "version": "1.0.0",
       "address": "lisyansk.xyz:25565",
-      "minecraftVersion": "1.20.1",
+      "minecraftVersion": "1.21.1",
       "mainServer": true,
+      "autoconnect": true,
+      "modules": []
+    },
+    {
+      "id": "lisyansk-test-main",
+      "name": "LisyanskTEST",
+      "description": "Lisyansk test server",
+      "icon": "assets/images/SealCircle.png",
+      "version": "1.0.0",
+      "address": "lisyansk.xyz:25566",
+      "minecraftVersion": "1.21.1",
+      "mainServer": false,
       "autoconnect": true,
       "modules": []
     }

@@ -85,7 +85,6 @@ const DEFAULT_CONFIG = {
             launchDetached: true
         },
         launcher: {
-            allowPrerelease: false,
             dataDirectory: dataPath
         }
     },
@@ -150,18 +149,13 @@ exports.load = function(){
             config = validateKeySet(DEFAULT_CONFIG, config)
         }
 
-        // Only minecrauth accounts are supported. Drop any legacy account so a
-        // configuration created by another launcher cannot leak into this one.
-        const supported = {}
-        for (const [uuid, account] of Object.entries(config.authenticationDatabase || {})) {
-            if (account && account.type === 'lisyansk') {
-                supported[uuid] = account
-            }
-        }
-        config.authenticationDatabase = supported
-        if (!supported[config.selectedAccount]) {
-            config.selectedAccount = null
-        }
+        // Keep the active minecrauth account when upgrading a profile with several accounts.
+        const supported = Object.entries(config.authenticationDatabase || {})
+            .filter(([, account]) => account?.type === 'lisyansk')
+        const selected = supported.find(([uuid]) => uuid === config.selectedAccount) ?? supported[0]
+        config.selectedAccount = selected?.[0] ?? null
+        config.authenticationDatabase = selected ? Object.fromEntries([selected]) : {}
+        delete config.settings.launcher.allowPrerelease
         exports.save()
     }
     logger.info('Successfully Loaded')
@@ -307,15 +301,6 @@ exports.setSelectedServer = function(serverID){
 }
 
 /**
- * Get an array of each account currently authenticated by the launcher.
- * 
- * @returns {Array.<Object>} An array of each stored authenticated account.
- */
-exports.getAuthAccounts = function(){
-    return config.authenticationDatabase
-}
-
-/**
  * Returns the authenticated account with the given uuid. Value may
  * be null.
  * 
@@ -351,21 +336,25 @@ exports.updateLisyanskAuthAccount = function(uuid, accessToken){
  * @returns {Object} The authenticated account object created by this action.
  */
 exports.addLisyanskAuthAccount = function(uuid, accessToken, username, displayName){
+    uuid = uuid.trim()
+    if(config.selectedAccount != null && config.selectedAccount !== uuid){
+        throw new Error('Sign out before signing in with another Lisyansk account.')
+    }
     config.selectedAccount = uuid
-    config.authenticationDatabase[uuid] = {
-        type: 'lisyansk',
-        accessToken,
-        username: username.trim(),
-        uuid: uuid.trim(),
-        displayName: displayName.trim()
+    config.authenticationDatabase = {
+        [uuid]: {
+            type: 'lisyansk',
+            accessToken,
+            username: username.trim(),
+            uuid,
+            displayName: displayName.trim()
+        }
     }
     return config.authenticationDatabase[uuid]
 }
 
 /**
- * Remove an authenticated account from the database. If the account
- * was also the selected account, a new one will be selected. If there
- * are no accounts, the selected account will be null.
+ * Remove the locally stored authenticated account.
  * 
  * @param {string} uuid The uuid of the authenticated account.
  * 
@@ -374,15 +363,8 @@ exports.addLisyanskAuthAccount = function(uuid, accessToken, username, displayNa
 exports.removeAuthAccount = function(uuid){
     if(config.authenticationDatabase[uuid] != null){
         delete config.authenticationDatabase[uuid]
-        if(config.selectedAccount === uuid){
-            const keys = Object.keys(config.authenticationDatabase)
-            if(keys.length > 0){
-                config.selectedAccount = keys[0]
-            } else {
-                config.selectedAccount = null
-                config.clientToken = null
-            }
-        }
+        config.selectedAccount = null
+        config.clientToken = null
         return true
     }
     return false
@@ -395,22 +377,6 @@ exports.removeAuthAccount = function(uuid){
  */
 exports.getSelectedAccount = function(){
     return config.authenticationDatabase[config.selectedAccount]
-}
-
-/**
- * Set the selected authenticated account.
- * 
- * @param {string} uuid The UUID of the account which is to be set
- * as the selected account.
- * 
- * @returns {Object} The selected authenticated account.
- */
-exports.setSelectedAccount = function(uuid){
-    const authAcc = config.authenticationDatabase[uuid]
-    if(authAcc != null) {
-        config.selectedAccount = uuid
-    }
-    return authAcc
 }
 
 /**
@@ -510,11 +476,14 @@ function defaultJavaConfig17(ram) {
  * Ensure a java config property is set for the given server.
  * 
  * @param {string} serverid The server id.
- * @param {*} mcVersion The minecraft version of the server.
+ * @param {Object} effectiveJavaOptions The resolved Java requirements.
+ * @param {Object} ram The server memory recommendations.
+ * @param {string} legacyServerId The server's former configuration key.
  */
-exports.ensureJavaConfig = function(serverid, effectiveJavaOptions, ram) {
-    if(!Object.prototype.hasOwnProperty.call(config.javaConfig, serverid)) {
-        config.javaConfig[serverid] = defaultJavaConfig(effectiveJavaOptions, ram)
+exports.ensureJavaConfig = function(serverid, effectiveJavaOptions, ram, legacyServerId) {
+    config.javaConfig ??= {}
+    if(config.javaConfig[serverid] == null) {
+        config.javaConfig[serverid] = config.javaConfig[legacyServerId] ?? defaultJavaConfig(effectiveJavaOptions, ram)
     }
 }
 
@@ -730,25 +699,4 @@ exports.getLaunchDetached = function(def = false){
  */
 exports.setLaunchDetached = function(launchDetached){
     config.settings.game.launchDetached = launchDetached
-}
-
-// Launcher Settings
-
-/**
- * Check if the launcher should download prerelease versions.
- * 
- * @param {boolean} def Optional. If true, the default value will be returned.
- * @returns {boolean} Whether or not the launcher should download prerelease versions.
- */
-exports.getAllowPrerelease = function(def = false){
-    return !def ? config.settings.launcher.allowPrerelease : DEFAULT_CONFIG.settings.launcher.allowPrerelease
-}
-
-/**
- * Change the status of Whether or not the launcher should download prerelease versions.
- * 
- * @param {boolean} launchDetached Whether or not the launcher should download prerelease versions.
- */
-exports.setAllowPrerelease = function(allowPrerelease){
-    config.settings.launcher.allowPrerelease = allowPrerelease
 }

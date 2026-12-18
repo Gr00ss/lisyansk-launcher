@@ -5,10 +5,8 @@ remoteMain.initialize()
 const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron')
 const autoUpdater                       = require('electron-updater').autoUpdater
 const ejse                              = require('ejs-electron')
-const fs                                = require('fs')
 const isDev                             = require('./app/assets/js/isdev')
 const path                              = require('path')
-const semver                            = require('semver')
 const { pathToFileURL }                 = require('url')
 const { SHELL_OPCODE }                  = require('./app/assets/js/ipcconstants')
 const LangLoader                        = require('./app/assets/js/langloader')
@@ -17,20 +15,13 @@ const LangLoader                        = require('./app/assets/js/langloader')
 LangLoader.setupLanguage()
 
 // Setup auto updater.
-function initAutoUpdater(event, data) {
+function initAutoUpdater(event) {
 
     // Autodownload + install on quit. The renderer drives the progress UI.
     autoUpdater.autoDownload = true
     autoUpdater.autoInstallOnAppQuit = true
     autoUpdater.allowDowngrade = false
 
-    if(data){
-        autoUpdater.allowPrerelease = true
-    } else {
-        // Defaults to true if application version contains prerelease components (e.g. 0.12.1-alpha.1)
-        // autoUpdater.allowPrerelease = true
-    }
-    
     if(isDev){
         autoUpdater.autoInstallOnAppQuit = false
         autoUpdater.updateConfigPath = path.join(__dirname, 'dev-app-update.yml')
@@ -56,11 +47,11 @@ function initAutoUpdater(event, data) {
 }
 
 // Open channel to listen for update actions.
-ipcMain.on('autoUpdateAction', (event, arg, data) => {
+ipcMain.on('autoUpdateAction', (event, arg) => {
     switch(arg){
         case 'initAutoUpdater':
             console.log('Initializing auto updater.')
-            initAutoUpdater(event, data)
+            initAutoUpdater(event)
             event.sender.send('autoUpdateNotification', 'ready')
             break
         case 'checkForUpdate':
@@ -68,18 +59,6 @@ ipcMain.on('autoUpdateAction', (event, arg, data) => {
                 .catch(err => {
                     event.sender.send('autoUpdateNotification', 'realerror', err)
                 })
-            break
-        case 'allowPrereleaseChange':
-            if(!data){
-                const preRelComp = semver.prerelease(app.getVersion())
-                if(preRelComp != null && preRelComp.length > 0){
-                    autoUpdater.allowPrerelease = true
-                } else {
-                    autoUpdater.allowPrerelease = data
-                }
-            } else {
-                autoUpdater.allowPrerelease = data
-            }
             break
         case 'installUpdateNow':
             autoUpdater.quitAndInstall()
@@ -122,6 +101,8 @@ function createWindow() {
     win = new BrowserWindow({
         width: 980,
         height: 552,
+        minWidth: 360,
+        minHeight: 320,
         icon: getPlatformIcon('SealCircle'),
         frame: false,
         webPreferences: {
@@ -129,12 +110,11 @@ function createWindow() {
             nodeIntegration: true,
             contextIsolation: false
         },
-        backgroundColor: '#fc9c42'
+        backgroundColor: '#191410'
     })
     remoteMain.enable(win.webContents)
 
     const data = {
-        bkid: Math.floor((Math.random() * fs.readdirSync(path.join(__dirname, 'app', 'assets', 'images', 'backgrounds')).length)),
         lang: (str, placeHolders) => LangLoader.queryEJS(str, placeHolders)
     }
     Object.entries(data).forEach(([key, val]) => ejse.data(key, val))

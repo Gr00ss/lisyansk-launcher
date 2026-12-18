@@ -5,17 +5,31 @@
  * changed in one place. See docs/DEPLOYMENT.md.
  */
 const path = require('path')
+const isDev = require('./isdev')
 
 exports.APP_NAME = 'Lisyansk Launcher'
 
 /* ------------------------------------------------------------------ Server */
 
-/** The single server this launcher connects to. Format: "host" or "host:port". */
-exports.SERVER_ADDRESS = 'lisyansk.xyz:25565'
+/**
+ * Servers offered in the launcher. Each entry can later have its own client
+ * build (distroId points at the corresponding server in distribution.json).
+ */
+exports.SERVERS = [
+    { id: 'lisyansk', name: 'Lisyansk', address: 'lisyansk.xyz:25565', distroId: 'lisyansk-main' },
+    { id: 'lisyansk-test', name: 'LisyanskTEST', address: 'lisyansk.xyz:25566', distroId: 'lisyansk-test-main' }
+]
 
-exports.getServerAddress = function () {
-    const raw = exports.SERVER_ADDRESS
-    if (!raw) return null
+exports.DEFAULT_SERVER_ID = exports.SERVERS[0].id
+exports.DEFAULT_MINECRAFT_VERSION = '1.21.1'
+
+exports.getServer = function (id) {
+    return exports.SERVERS.find(server => server.id === id) || null
+}
+
+exports.getServerAddress = function (id) {
+    const server = exports.getServer(id) || exports.SERVERS[0]
+    const raw = server.address
     const idx = raw.lastIndexOf(':')
     if (idx > -1) {
         const port = Number.parseInt(raw.substring(idx + 1), 10)
@@ -65,6 +79,6 @@ exports.DISTRO_URL = `${exports.CLIENT_BASE_URL}/distribution.json`
  * Directory with the client image bundled into the installer (extraResources).
  * In development it resolves to <repo>/client.
  */
-exports.BUNDLED_CLIENT_DIR = process.resourcesPath
+exports.BUNDLED_CLIENT_DIR = !isDev && process.resourcesPath
     ? path.join(process.resourcesPath, 'client')
     : path.join(__dirname, '..', '..', '..', 'client')

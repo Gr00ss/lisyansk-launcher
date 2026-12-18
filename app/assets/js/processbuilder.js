@@ -26,7 +26,8 @@ const logger = LoggerUtil.getLogger('ProcessBuilder')
 class ProcessBuilder {
 
     constructor(distroServer, vanillaManifest, modManifest, authUser, launcherVersion, authlibInjectorJar = null){
-        this.gameDir = path.join(ConfigManager.getInstanceDirectory(), distroServer.rawServer.id)
+        this.configId = ConfigManager.getSelectedServer() || distroServer.rawServer.id
+        this.gameDir = path.join(ConfigManager.getInstanceDirectory(), this.configId)
         this.commonDir = ConfigManager.getCommonDirectory()
         this.server = distroServer
         this.vanillaManifest = vanillaManifest
@@ -55,7 +56,7 @@ class ProcessBuilder {
         logger.info('Using liteloader:', this.usingLiteLoader)
         this.usingFabricLoader = this.server.modules.some(mdl => mdl.rawModule.type === Type.Fabric)
         logger.info('Using fabric loader:', this.usingFabricLoader)
-        const modObj = this.resolveModConfiguration(ConfigManager.getModConfiguration(this.server.rawServer.id).mods, this.server.modules)
+        const modObj = this.resolveModConfiguration(ConfigManager.getModConfiguration(this.configId).mods, this.server.modules)
         
         // Mod list below 1.13
         // Fabric only supports 1.14+
@@ -80,7 +81,7 @@ class ProcessBuilder {
 
         logger.info('Launch Arguments:', loggableArgs)
 
-        const child = child_process.spawn(ConfigManager.getJavaExecutable(this.server.rawServer.id), args, {
+        const child = child_process.spawn(ConfigManager.getJavaExecutable(this.configId), args, {
             cwd: this.gameDir,
             detached: ConfigManager.getLaunchDetached()
         })
@@ -154,7 +155,7 @@ class ProcessBuilder {
         for(let ll of this.server.modules){
             if(ll.rawModule.type === Type.LiteLoader){
                 if(!ll.getRequired().value){
-                    const modCfg = ConfigManager.getModConfiguration(this.server.rawServer.id).mods
+                    const modCfg = ConfigManager.getModConfiguration(this.configId).mods
                     if(ProcessBuilder.isModEnabled(modCfg[ll.getVersionlessMavenIdentifier()], ll.getRequired())){
                         if(fs.existsSync(ll.getPath())){
                             this.usingLiteLoader = true
@@ -331,7 +332,7 @@ class ProcessBuilder {
     _processAutoConnectArg(args){
         // Always connect to the Lisyansk server when the game starts.
         // This is not user configurable: a single server is the product.
-        const address = Config.getServerAddress()
+        const address = Config.getServerAddress(ConfigManager.getSelectedServer())
         const hostname = address ? address.hostname : (this.server.hostname || this.server.rawServer.address)
         const port = address ? address.port : (this.server.port || 25565)
         if(!hostname){
@@ -385,9 +386,9 @@ class ProcessBuilder {
             args.push('-Xdock:name=LisyanskLauncher')
             args.push('-Xdock:icon=' + path.join(__dirname, '..', 'images', 'minecraft.icns'))
         }
-        args.push('-Xmx' + ConfigManager.getMaxRAM(this.server.rawServer.id))
-        args.push('-Xms' + ConfigManager.getMinRAM(this.server.rawServer.id))
-        args = args.concat(ConfigManager.getJVMOptions(this.server.rawServer.id))
+        args.push('-Xmx' + ConfigManager.getMaxRAM(this.configId))
+        args.push('-Xms' + ConfigManager.getMinRAM(this.configId))
+        args = args.concat(ConfigManager.getJVMOptions(this.configId))
         if(this.authlibInjectorJar){
             args.push(AuthlibInjector.agentArgument(this.authlibInjectorJar))
         }
@@ -439,9 +440,9 @@ class ProcessBuilder {
             args.push('-Xdock:name=LisyanskLauncher')
             args.push('-Xdock:icon=' + path.join(__dirname, '..', 'images', 'minecraft.icns'))
         }
-        args.push('-Xmx' + ConfigManager.getMaxRAM(this.server.rawServer.id))
-        args.push('-Xms' + ConfigManager.getMinRAM(this.server.rawServer.id))
-        args = args.concat(ConfigManager.getJVMOptions(this.server.rawServer.id))
+        args.push('-Xmx' + ConfigManager.getMaxRAM(this.configId))
+        args.push('-Xms' + ConfigManager.getMinRAM(this.configId))
+        args = args.concat(ConfigManager.getJVMOptions(this.configId))
         if(this.authlibInjectorJar){
             args.push(AuthlibInjector.agentArgument(this.authlibInjectorJar))
         }

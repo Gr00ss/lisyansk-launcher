@@ -8,6 +8,7 @@ const { Type }      = require('helios-distribution-types')
 
 const AuthManager   = require('./assets/js/authmanager')
 const ConfigManager = require('./assets/js/configmanager')
+const LauncherConfig        = require('./assets/js/lisyanskconfig')
 const { DistroAPI } = require('./assets/js/distromanager')
 
 let rscShouldLoad = false
@@ -55,22 +56,28 @@ function getCurrentView(){
     return currentView
 }
 
+/**
+ * Resolve the distribution entry for the currently selected Lisyansk server.
+ */
+function resolveDistroServer(data, serverId = ConfigManager.getSelectedServer()){
+    const selected = LauncherConfig.getServer(serverId) || LauncherConfig.SERVERS[0]
+    return data.getServerById(selected.distroId) || data.getMainServer() || data.servers[0] || null
+}
+
 async function showMainUI(data){
 
     if(!isDev){
         loggerAutoUpdater.info('Initializing..')
-        ipcRenderer.send('autoUpdateAction', 'initAutoUpdater', ConfigManager.getAllowPrerelease())
+        ipcRenderer.send('autoUpdateAction', 'initAutoUpdater')
     }
 
     await prepareSettings(true)
-    updateSelectedServer(data.getServerById(ConfigManager.getSelectedServer()))
+    updateSelectedServer(LauncherConfig.getServer(ConfigManager.getSelectedServer()) || LauncherConfig.SERVERS[0])
     refreshServerStatus()
     setTimeout(() => {
-        document.getElementById('frameBar').style.backgroundColor = 'rgba(0, 0, 0, 0.5)'
-        document.body.style.backgroundImage = `url('assets/images/backgrounds/${document.body.getAttribute('bkid')}.jpg')`
         $('#main').show()
 
-        const isLoggedIn = Object.keys(ConfigManager.getAuthAccounts()).length > 0
+        const isLoggedIn = ConfigManager.getSelectedAccount() != null
 
         // If this is enabled in a development environment we'll get ratelimited.
         // The relaunch frequency is usually far too high.
@@ -96,22 +103,15 @@ async function showMainUI(data){
         }
 
         setTimeout(() => {
-            $('#loadingContainer').fadeOut(500, () => {
-                $('#loadSpinnerImage').removeClass('rotating')
-            })
+            $('#loadingContainer').fadeOut(500)
         }, 250)
         
     }, 750)
-    // Disable tabbing to the news container.
-    initNews().then(() => {
-        $('#newsContainer *').attr('tabindex', '-1')
-    })
 }
 
 function showFatalStartupError(){
     setTimeout(() => {
         $('#loadingContainer').fadeOut(250, () => {
-            document.getElementById('overlayContainer').style.background = 'none'
             setOverlayContent(
                 Lang.queryJS('uibinder.startup.fatalErrorTitle'),
                 Lang.queryJS('uibinder.startup.fatalErrorMessage'),
@@ -132,9 +132,8 @@ function showFatalStartupError(){
  * @param {Object} data The distro index object.
  */
 function onDistroRefresh(data){
-    updateSelectedServer(data.getServerById(ConfigManager.getSelectedServer()))
+    updateSelectedServer(LauncherConfig.getServer(ConfigManager.getSelectedServer()) || LauncherConfig.SERVERS[0])
     refreshServerStatus()
-    initNews()
     syncModConfigurations(data)
     ensureJavaSettings(data)
 }
@@ -148,75 +147,26 @@ function syncModConfigurations(data){
 
     const syncedCfgs = []
 
-    for(let serv of data.servers){
+    for(const { id, distroId } of LauncherConfig.SERVERS){
+        const server = resolveDistroServer(data, id)
+        const oldConfig = ConfigManager.getModConfiguration(id) ?? ConfigManager.getModConfiguration(distroId)
+        const mods = {}
 
-        const id = serv.rawServer.id
-        const mdls = serv.modules
-        const cfg = ConfigManager.getModConfiguration(id)
-
-        if(cfg != null){
-
-            const modsOld = cfg.mods
-            const mods = {}
-
-            for(let mdl of mdls){
-                const type = mdl.rawModule.type
-
-                if(type === Type.ForgeMod || type === Type.LiteMod || type === Type.LiteLoader || type === Type.FabricMod){
-                    if(!mdl.getRequired().value){
-                        const mdlID = mdl.getVersionlessMavenIdentifier()
-                        if(modsOld[mdlID] == null){
-                            mods[mdlID] = scanOptionalSubModules(mdl.subModules, mdl)
-                        } else {
-                            mods[mdlID] = mergeModConfiguration(modsOld[mdlID], scanOptionalSubModules(mdl.subModules, mdl), false)
-                        }
-                    } else {
-                        if(mdl.subModules.length > 0){
-                            const mdlID = mdl.getVersionlessMavenIdentifier()
-                            const v = scanOptionalSubModules(mdl.subModules, mdl)
-                            if(typeof v === 'object'){
-                                if(modsOld[mdlID] == null){
-                                    mods[mdlID] = v
-                                } else {
-                                    mods[mdlID] = mergeModConfiguration(modsOld[mdlID], v, true)
-                                }
-                            }
-                        }
-                    }
-                }
+        for(const module of server?.modules ?? []){
+            const type = module.rawModule.type
+            if(type !== Type.ForgeMod && type !== Type.LiteMod && type !== Type.LiteLoader && type !== Type.FabricMod){
+                continue
             }
-
-            syncedCfgs.push({
-                id,
-                mods
-            })
-
-        } else {
-
-            const mods = {}
-
-            for(let mdl of mdls){
-                const type = mdl.rawModule.type
-                if(type === Type.ForgeMod || type === Type.LiteMod || type === Type.LiteLoader || type === Type.FabricMod){
-                    if(!mdl.getRequired().value){
-                        mods[mdl.getVersionlessMavenIdentifier()] = scanOptionalSubModules(mdl.subModules, mdl)
-                    } else {
-                        if(mdl.subModules.length > 0){
-                            const v = scanOptionalSubModules(mdl.subModules, mdl)
-                            if(typeof v === 'object'){
-                                mods[mdl.getVersionlessMavenIdentifier()] = v
-                            }
-                        }
-                    }
-                }
+            const required = module.getRequired().value
+            const defaults = scanOptionalSubModules(module.subModules, module)
+            if(required && typeof defaults !== 'object'){
+                continue
             }
-
-            syncedCfgs.push({
-                id,
-                mods
-            })
-
+            const moduleId = module.getVersionlessMavenIdentifier()
+            const previous = oldConfig?.mods?.[moduleId]
+            mods[moduleId] = previous == null ? defaults : mergeModConfiguration(previous, defaults, required)
         }
+        syncedCfgs.push({ id, mods })
     }
 
     ConfigManager.setModConfigurations(syncedCfgs)
@@ -230,9 +180,11 @@ function syncModConfigurations(data){
  */
 function ensureJavaSettings(data) {
 
-    // Nothing too fancy for now.
-    for(const serv of data.servers){
-        ConfigManager.ensureJavaConfig(serv.rawServer.id, serv.effectiveJavaOptions, serv.rawServer.javaOptions?.ram)
+    for(const { id, distroId } of LauncherConfig.SERVERS){
+        const server = resolveDistroServer(data, id)
+        if(server != null){
+            ConfigManager.ensureJavaConfig(id, server.effectiveJavaOptions, server.rawServer.javaOptions?.ram, distroId)
+        }
     }
 
     ConfigManager.save()
@@ -337,60 +289,26 @@ async function validateSelectedAccount(){
     ConfigManager.removeAuthAccount(selectedAcc.uuid)
     ConfigManager.save()
 
-    const accountsObj = ConfigManager.getAuthAccounts()
-    const accLen = Object.keys(accountsObj).length
+    updateSelectedAccount(null)
 
     setOverlayContent(
         Lang.queryJS('uibinder.validateAccount.failedMessageTitle'),
-        accLen > 0
-            ? Lang.queryJS('uibinder.validateAccount.failedMessage', { 'account': selectedAcc.displayName })
-            : Lang.queryJS('uibinder.validateAccount.failedMessageSelectAnotherAccount', { 'account': selectedAcc.displayName }),
-        Lang.queryJS('uibinder.validateAccount.loginButton'),
-        Lang.queryJS('uibinder.validateAccount.selectAnotherAccountButton')
+        Lang.queryJS('uibinder.validateAccount.failedMessage', { 'account': selectedAcc.displayName }),
+        Lang.queryJS('uibinder.validateAccount.loginButton')
     )
     setOverlayHandler(() => {
-        // Pre-populate the username of the account for convenience.
-        document.getElementById('loginUsername').value = selectedAcc.username || ''
-        validateEmail(selectedAcc.username || '')
+        // Pre-populate only the local part; the domain is added on login.
+        const shortName = (selectedAcc.username || '').split('@')[0]
+        document.getElementById('loginUsername').value = shortName
+        validateLoginUsername()
         loginViewOnSuccess = getCurrentView()
         loginViewOnCancel = getCurrentView()
         loginCancelEnabled(false)
         toggleOverlay(false)
         switchView(getCurrentView(), VIEWS.login)
     })
-    setDismissHandler(() => {
-        if(accLen > 1){
-            prepareAccountSelectionList()
-            $('#overlayContent').fadeOut(250, () => {
-                bindOverlayKeys(true, 'accountSelectContent', true)
-                $('#accountSelectContent').fadeIn(250)
-            })
-        } else if(accLen === 1) {
-            const accounts = Array.from(Object.keys(accountsObj), v => accountsObj[v])
-            setSelectedAccount(accounts[0].uuid)
-            toggleOverlay(false)
-        } else {
-            loginViewOnSuccess = getCurrentView()
-            loginCancelEnabled(false)
-            toggleOverlay(false)
-            switchView(getCurrentView(), VIEWS.login)
-        }
-    })
-    toggleOverlay(true, accLen > 0)
+    toggleOverlay(true)
     return false
-}
-
-/**
- * Temporary function to update the selected account along
- * with the relevent UI elements.
- * 
- * @param {string} uuid The UUID of the account.
- */
-function setSelectedAccount(uuid){
-    const authAcc = ConfigManager.setSelectedAccount(uuid)
-    ConfigManager.save()
-    updateSelectedAccount(authAcc)
-    validateSelectedAccount()
 }
 
 // Synchronous Listener
@@ -436,6 +354,6 @@ async function devModeToggle() {
     DistroAPI.toggleDevMode(true)
     const data = await DistroAPI.refreshDistributionOrFallback()
     ensureJavaSettings(data)
-    updateSelectedServer(data.servers[0])
+    updateSelectedServer(LauncherConfig.getServer(ConfigManager.getSelectedServer()) || LauncherConfig.SERVERS[0])
     syncModConfigurations(data)
 }

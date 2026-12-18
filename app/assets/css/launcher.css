@@ -3,27 +3,6 @@
 
 /*******************************************************************************
  *                                                                             *
- * Fonts                                                                       *
- *                                                                             *
- ******************************************************************************/
-
-@font-face {
-    font-family: 'Avenir Book';
-    src: url('../fonts/Avenir-Book.ttf');
-}
-
-@font-face {
-    font-family: 'Avenir Medium';
-    src: url('../fonts/Avenir-Medium.ttf');
-}
-
-@font-face {
-    font-family: 'Ringbearer';
-    src: url('../fonts/Ringbearer.ttf');
-}
-
-/*******************************************************************************
- *                                                                             *
  * Element Styles                                                              *
  *                                                                             *
  ******************************************************************************/
@@ -41,9 +20,12 @@ p {
 }
 
 /* Set default font and color. */
-body, button {
-    font-family: 'Avenir Book';
+body {
+    font-family: "Segoe UI", system-ui, sans-serif;
     color: white;
+}
+button, input, select, textarea, pre, code, kbd, samp {
+    font-family: inherit;
 }
 
 /*body {
@@ -110,7 +92,6 @@ body, button {
 }
 #frameTitleText {
     font-size: 14px;
-    font-family: 'Avenir Medium';
     letter-spacing: 0.5px;
 }
 
@@ -211,839 +192,6 @@ body, button {
 
 /*******************************************************************************
  *                                                                             *
- * Welcome View (welcome.ejs)                                                  *
- *                                                                             *
- ******************************************************************************/
-
-#welcomeContainer {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    width: 100%;
-    background: rgba(0, 0, 0, 0.50);
-}
-
-#welcomeContent {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 50%;
-    top: -10%;
-    position: relative;
-}
-
-/*
-.cloudDiv {
-    position: absolute;
-    height: 100%;
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-}
-
-.cloudTop {
-    height: 50%;
-    width: 100%;
-    background-image: url('../images/cloudTrans.png');
-    animation: clouds1 80s linear infinite;
-    background-size: cover;
-}
-
-.cloudBottom {
-    height: 50%;
-    width: 100%;
-    background-image: url('../images/cloudTrans2.png');
-    animation: clouds2 70s linear infinite;
-    background-size: cover;
-}
-
-@keyframes clouds1 {
-    to {
-        background-position: 200%;
-    }
-}
-@keyframes clouds2 {
-    to {
-        background-position: 230%;
-    }
-}
-*/
-
-#welcomeImageSeal {
-    border-radius: 50%;
-    border: 2px solid #cad7e1;
-    background: rgba(1, 2, 1, 0.5);
-    height: 125px;
-    width: 125px;
-    box-shadow: 0px 0px 10px 0px rgb(0, 0, 0);
-    margin-bottom: 5%;
-    margin-top: 10%;
-}
-
-#welcomeHeader {
-    font-family: 'Avenir Medium';
-    text-align: center;
-    color: white;
-    margin-bottom: 25px;
-    letter-spacing: 1px;
-    font-size: 20px;
-    text-shadow: white 0px 0px 0px;
-}
-
-#welcomeDescription {
-    text-align: justify;
-    font-size: 13px;
-    font-weight: 100;
-    text-shadow: rgba(255, 255, 255, 0.75) 0px 0px 20px
-}
-
-#welcomeDescCTA {
-    text-align: center;
-    font-size: 14px;
-    font-weight: 100;
-    text-shadow: rgba(255, 255, 255, 0.75) 0px 0px 20px
-}
-
-/* Login button styles. */
-#welcomeButton {
-    background: none;
-    font-weight: bold;
-    letter-spacing: 2px;
-    border: none;
-    padding: 15px 5px;
-    margin: 10px 0px;
-    cursor: pointer;
-    position: relative;
-    right: -20px;
-    transition: 0.5s ease;
-    margin-top: 5%;
-    margin-bottom: -5%;
-}
-#welcomeButton:disabled {
-    color: rgba(255, 255, 255, 0.75);
-    pointer-events: none;
-}
-#welcomeButton:hover,
-#welcomeButton:focus {
-    text-shadow: 0px 0px 20px #fff;
-    outline: none;
-}
-#welcomeButton:active {
-    color: #c7c7c7;
-    text-shadow: 0px 0px 20px #c7c7c7;
-}
-#welcomeSVG {
-    -webkit-transform: translate3d(0, 0, 0);
-    overflow: visible;
-    transform: rotate(90deg);
-    margin-left: 20px;
-    transition: 0.25s ease;
-    width: 20px;
-    height: 20px;
-}
-#welcomeButton:hover #welcomeSVG,
-#welcomeButton:focus #welcomeSVG {
-    -webkit-filter: drop-shadow(0px 0px 2px #fff);
-}
-#welcomeButton:active #welcomeSVG .arrowLine {
-    stroke: #c7c7c7;
-}
-#welcomeButton:active #welcomeSVG {
-    -webkit-filter: drop-shadow(0px 0px 2px #c7c7c7);
-}
-#welcomeButton:disabled #welcomeSVG .arrowLine {
-    stroke: rgba(255, 255, 255, 0.75);
-}
-
-#welcomeButtonContent {
-    display: flex;
-    align-items: center;
-}
-
-/*******************************************************************************
- *                                                                             *
- * Login View (login.ejs)                                                      *
- *                                                                             *
- ******************************************************************************/
-
-/* Styles for dimmer login span. */
-.loginSpanDim {
-    font-size: 12px;
-    color: #848484;
-    font-weight: bold;
-}
-
-/* Main login container. */
-#loginContainer {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    width: 100%;
-    transition: filter 0.25s ease;
-    background: rgba(0, 0, 0, 0.50);
-}
-
-/* Login cancel button styles. */
-#loginCancelContainer {
-    position: absolute;
-    top: 5%;
-    right: 5%;
-}
-
-/* Login cancel button styles. */
-#loginCancelButton {
-    background: none;
-    border: none;
-    outline: none;
-    cursor: pointer;
-    transition: 0.25s ease;
-}
-#loginCancelButton:hover #loginCancelIcon,
-#loginCancelButton:hover #loginCancelText,
-#loginCancelButton:focus #loginCancelIcon,
-#loginCancelButton:focus #loginCancelText {
-    text-shadow: 0px 0px 20px white;
-}
-#loginCancelButton:hover #loginCancelIcon,
-#loginCancelButton:focus #loginCancelIcon {
-    box-shadow: 0px 0px 20px white;
-}
-#loginCancelButton:active #loginCancelIcon,
-#loginCancelButton:active #loginCancelText {
-    text-shadow: 0px 0px 20px rgba(255, 255, 255, 0.75);
-    color: rgba(255, 255, 255, 0.75);
-    border-color: rgba(255, 255, 255, 0.75);
-}
-#loginCancelButton:active #loginCancelIcon {
-    box-shadow: 0px 0px 20px rgba(255, 255, 255, 0.75);
-}
-#loginCancelButton:disabled {
-    pointer-events: none;
-}
-#loginCancelButton:disabled #loginCancelIcon,
-#loginCancelButton:disabled #loginCancelText {
-    color: rgba(255, 255, 255, 0.75);
-    border-color: rgba(255, 255, 255, 0.75);
-}
-
-/* The X in a circle icon for the cancel button. */
-#loginCancelIcon {
-    border-radius: 50%;
-    border: 1px solid white;
-    box-sizing: border-box;
-    height: 30px;
-    width: 30px;
-    font-size: 19px;
-    line-height: 30px;
-    margin: 0 auto;
-    margin-bottom: 5px;
-    transition: 0.25s ease;
-}
-/* Text for the login cancel button. */
-#loginCancelText {
-    font-size: 15px;
-    transition: 0.25s ease;
-}
-
-/* Login content wrapper. */
-#loginContent {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    padding: 0px 25px;
-}
-
-/* Login form. */
-#loginForm {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-/* Login form anchor styles. */
-#loginForm a {
-    font-size: 12px;
-    color: #848484;
-    font-weight: bold;
-    text-decoration: none;
-    transition: 0.25s ease;
-}
-#loginForm a:hover,
-#loginForm a:focus {
-    color: #a2a2a2;
-    outline: none;
-}
-#loginForm a:active {
-    color: #8b8b8b;
-}
-
-/* Logo on login form. */
-#loginImageSeal {
-    border-radius: 50%;
-    border: 2px solid #cad7e1;
-    background: rgba(1, 2, 1, 0.5);
-    height: 125px;
-    width: 125px;
-    box-shadow: 0px 0px 10px 0px rgb(0, 0, 0);
-    margin-bottom: 20px;
-}
-
-/* Header on login view. */
-#loginSubheader {
-    font-family: 'Avenir Medium';
-    margin-bottom: 25px;
-    font-size: 12px;
-    letter-spacing: 1px;
-    font-weight: bold;
-}
-
-/* Container to organize login field elements. */
-.loginFieldContainer {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-/* SVG icons on the login view. */
-.loginSVG {
-    fill: #fff;
-    height: 20px;
-    width: 20px;
-}
-
-/* Span which displays errors related to login field content. */
-.loginErrorSpan {
-    font-family: 'Avenir Medium';
-    font-weight: bold;
-    font-size: 8px;
-    color: #ff1b0c;
-    width: 100%;
-    text-align: right;
-    position: absolute;
-    top: 7px;
-    opacity: 0;
-    transition: 0.25s ease;
-}
-
-.shake {
-    animation: shake 0.82s cubic-bezier(.36,.07,.19,.97) both;
-}
-
-@keyframes shake {
-    10%, 90% {
-        transform: translate3d(-1px, 0, 0);
-    }
-    
-    20%, 80% {
-        transform: translate3d(2px, 0, 0);
-    }
-  
-    30%, 50%, 70% {
-        transform: translate3d(-4px, 0, 0);
-    }
-  
-    40%, 60% {
-        transform: translate3d(4px, 0, 0);
-    }
-}
-
-/* Login text input styles. */
-.loginField {
-    font-family: 'Avenir Book';
-    background: none;
-    border-width: 1.5px 0px 0px 0px;
-    border-style: solid;
-    width: 250px;
-    margin-bottom: 20px;
-    border-color: #fff;
-    color: rgba(255, 255, 255, 0.75);
-    font-weight: bold;
-    text-align: center;
-    box-sizing: border-box;
-    padding: 7.5px;
-    font-size: 10px;
-    letter-spacing: 1px;
-}
-.loginField:focus {
-    outline: none;
-}
-.loginField:disabled {
-    color: rgba(255, 255, 255, 0.50);
-}
-.loginField::-webkit-input-placeholder {
-    color: rgba(255, 255, 255, 0.75);
-    font-size: 10px;
-    letter-spacing: 1px;
-    text-align: center;
-    font-weight: bold;
-}
-.loginField:focus::-webkit-input-placeholder {
-    color: transparent;
-}
-
-/* Add spacing between password field and options bar. */
-#labelPassword {
-    margin-bottom: 13px;
-}
-
-/* Container which contains the forgot and remember options. */
-#loginOptions {
-    display: flex;
-    justify-content: space-between;
-    width: 100%;
-}
-
-/* Remember option text. */
-#loginRememberText {
-    padding-right: 10px;
-    transition: 0.25s ease;
-}
-
-/* Login button styles. */
-#loginButton {
-    background: none;
-    font-weight: bold;
-    letter-spacing: 2px;
-    border: none;
-    padding: 15px 5px;
-    margin: 10px 0px;
-    cursor: pointer;
-    position: relative;
-    right: -20px;
-    transition: 0.5s ease;
-}
-#loginButton:disabled {
-    color: rgba(255, 255, 255, 0.75);
-    pointer-events: none;
-}
-#loginButton[loading] {
-    color: #fff;
-}
-#loginButton:hover,
-#loginButton:focus {
-    text-shadow: 0px 0px 20px #fff;
-    outline: none;
-}
-#loginButton:active {
-    color: #c7c7c7;
-    text-shadow:  0px 0px 20px #c7c7c7;
-}
-#loginSVG {
-    -webkit-transform: translate3d(0, 0, 0);
-    overflow: visible;
-    transform: rotate(90deg);
-    margin-left: 20px;
-    transition: 0.25s ease;
-    width: 20px;
-    height: 20px;
-}
-#loginButton:hover #loginSVG,
-#loginButton:focus #loginSVG {
-    -webkit-filter: drop-shadow(0px 0px 2px #fff);
-}
-#loginButton:active #loginSVG .arrowLine {
-    stroke: #c7c7c7;
-}
-#loginButton:active #loginSVG {
-    -webkit-filter: drop-shadow(0px 0px 2px #c7c7c7);
-}
-#loginButton:disabled #loginSVG .arrowLine {
-    stroke: rgba(255, 255, 255, 0.75);
-}
-
-#loginButtonContent {
-    display: flex;
-    align-items: center;
-}
-
-#loginButton .circle-loader,
-#loginButton[loading] #loginSVG {
-    display: none;
-}
-#loginButton[loading] .circle-loader,
-#loginButton #loginSVG {
-    display: initial;
-}
-
-
-.circle-loader {
-    margin-left: 20px;
-    border: 2px solid rgba(255, 255, 255, 0.5);
-    border-left-color: #ffffff;
-    animation-name: loader-spin;
-    animation-duration: 1s;
-    animation-iteration-count: infinite;
-    animation-timing-function: linear;
-    position: relative;
-    display: inline-block;
-    vertical-align: top;
-    border-radius: 50%;
-    width: 16px;
-    height: 16px;
-}
-.load-complete {
-    animation: none;
-    border-color: #ffffff;
-    transition: border 500ms ease-out;
-}
-.checkmark {
-    display: none;
-}
-.checkmark.draw:after {
-    animation-duration: 800ms;
-    animation-timing-function: ease;
-    animation-name: checkmark;
-    transform: scaleX(-1) rotate(135deg);
-}
-.checkmark:after {
-    opacity: 1;
-    height: 8px;
-    width: 4px;
-    transform-origin: left top;
-    border-right: 2px solid #ffffff;
-    border-top: 2px solid #ffffff;
-    content: '';
-    left: 2px;
-    top: 8px;
-    position: absolute;
-}
-@keyframes loader-spin {
-    0% {
-        transform: rotate(0deg);
-    }
-    100% {
-        transform: rotate(360deg);
-    }
-}
-@keyframes checkmark {
-    0% {
-        height: 0;
-        width: 0;
-        opacity: 1;
-    }
-    20% {
-        height: 0;
-        width: 4px;
-        opacity: 1;
-    }
-    40% {
-        height: 8px;
-        width: 4px;
-        opacity: 1;
-    }
-    100% {
-        height: 8px;
-        width: 4px;
-        opacity: 1;
-    }
-}
-
-
-
-/*.spinningCircle {
-    margin-left: 20px;
-    height: 16px;
-    width: 16px;
-    border-radius: 50%;
-    border: 2px solid rgba(255,255,255,0);
-    border-top-color: #ffffff;
-    border-right-color: #ffffff;
-    border-left-color: rgba(255, 255, 255, 0.50);
-    border-bottom-color: rgba(255, 255, 255, 0.50);
-    animation: single2 4s infinite linear;
-}
-
-@keyframes single2 {
-    0% {
-        transform: rotate(0deg);
-    }
-    100% {
-        transform: rotate(720deg);
-    }
-}*/
-
-/* Disclaimer container. */
-#loginDisclaimer {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-}
-
-/* Add spacing between register anchor and disclaimer. */
-#loginRegisterSpan {
-    margin-bottom: 5px;
-}
-
-/* Disclaimer text styles. */
-.loginDisclaimerText {
-    font-size: 7px;
-    color: #848484;
-    font-weight: bold;
-    text-align: center;
-}
-
-/* * *
-* Login View | Custom Checkbox
-* * */
-
-/* Checkbox container. */
-#checkmarkContainer {
-    display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    position: relative;
-    cursor: pointer;
-    font-size: 22px;
-    -webkit-user-select: none;
-}
-
-/* Hide the default checkbox. */
-#checkmarkContainer input {
-    opacity: 0;
-    cursor: pointer;
-    position: absolute;
-}
-
-/* Create a custom checkbox. */
-.loginCheckmark {
-    position: relative;
-    height: 10px;
-    width: 10px;
-    border: 1px solid #848484;
-    border-radius: 1px;
-    background: none;
-    transition: 0.25s ease;
-}
-/* On hover and focus, add a grey border color. */
-#checkmarkContainer:hover input ~ *,
-#checkmarkContainer input:focus ~ * {
-    color: #a2a2a2;
-    border-color: #a2a2a2;
-}
-/* On keydown, darken the checkbox a bit. */
-#checkmarkContainer input:active ~ *:not(#loginRememberText) {
-    color: #8d8d8d;
-    border-color: #8d8d8d;
-}
-#checkmarkContainer[disabled] {
-    pointer-events: none;
-}
-/* For checked -> #checkmarkContainer input:checked ~ * */
-/* Create the checkmark/indicator (hidden when not checked). */
-.loginCheckmark:after {
-    content: "";
-    display: none;
-}
-/* Show the checkmark when checked. */
-#checkmarkContainer input:checked ~ .loginCheckmark:after {
-    display: block;
-}
-/* Style the checkmark/indicator. */
-#checkmarkContainer .loginCheckmark:after {
-    position: absolute;
-    left: 3.5px;
-    top: 0.5px;
-    width: 2px;
-    height: 6px;
-    border: solid #a2a2a2;
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg);
-}
-
-/*
-#login_filter {
-    height: calc(100% - 22px);
-    width: 100%;
-    z-index: 9000;
-    position: absolute;
-    filter: blur(8px) contrast(0.9) brightness(1.0);
-    background: url('./../images/backgrounds/0.jpg') no-repeat center center fixed;
-    transform: scale(1.2);
-    background-size: cover;
-}
-*/
-
-/*******************************************************************************
- *                                                                             *
- * Waiting View (waiting.ejs)                                                  *
- *                                                                             *
- ******************************************************************************/
-
-#waitingContainer {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    width: 100%;
-    transition: filter 0.25s ease;
-    background: rgba(0, 0, 0, 0.50);
-}
-
-#waitingContent {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    width: 50%;
-    top: -10%;
-    position: relative;
-}
-
-.waitingSpinner:before {
-    transform: rotateX(60deg) rotateY(45deg) rotateZ(45deg);
-    animation: 750ms rotateBefore infinite linear reverse;
-}
-.waitingSpinner:after {
-    transform: rotateX(240deg) rotateY(45deg) rotateZ(45deg);
-    animation: 750ms rotateAfter infinite linear;
-}
-.waitingSpinner:before,
-.waitingSpinner:after {
-    box-sizing: border-box;
-    content: '';
-    display: block;
-    position: fixed;
-    top: calc(50% - 5em);
-    /* left: 50%; */
-    margin-top: -5em;
-    margin-left: -5em;
-    width: 10em;
-    height: 10em;
-    transform-style: preserve-3d;
-    transform-origin: 50%;
-    transform: rotateY(50%);
-    perspective-origin: 50% 50%;
-    perspective: 340px;
-    background-size: 10em 10em;
-    background-image: url(data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+Cjxzdmcgd2lkdGg9IjI2NnB4IiBoZWlnaHQ9IjI5N3B4IiB2aWV3Qm94PSIwIDAgMjY2IDI5NyIgdmVyc2lvbj0iMS4xIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB4bWxuczpza2V0Y2g9Imh0dHA6Ly93d3cuYm9oZW1pYW5jb2RpbmcuY29tL3NrZXRjaC9ucyI+CiAgICA8dGl0bGU+c3Bpbm5lcjwvdGl0bGU+CiAgICA8ZGVzY3JpcHRpb24+Q3JlYXRlZCB3aXRoIFNrZXRjaCAoaHR0cDovL3d3dy5ib2hlbWlhbmNvZGluZy5jb20vc2tldGNoKTwvZGVzY3JpcHRpb24+CiAgICA8ZGVmcz48L2RlZnM+CiAgICA8ZyBpZD0iUGFnZS0xIiBzdHJva2U9Im5vbmUiIHN0cm9rZS13aWR0aD0iMSIgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBza2V0Y2g6dHlwZT0iTVNQYWdlIj4KICAgICAgICA8cGF0aCBkPSJNMTcxLjUwNzgxMywzLjI1MDAwMDM4IEMyMjYuMjA4MTgzLDEyLjg1NzcxMTEgMjk3LjExMjcyMiw3MS40OTEyODIzIDI1MC44OTU1OTksMTA4LjQxMDE1NSBDMjE2LjU4MjAyNCwxMzUuODIwMzEgMTg2LjUyODQwNSw5Ny4wNjI0OTY0IDE1Ni44MDA3NzQsODUuNzczNDM0NiBDMTI3LjA3MzE0Myw3NC40ODQzNzIxIDc2Ljg4ODQ2MzIsODQuMjE2MTQ2MiA2MC4xMjg5MDY1LDEwOC40MTAxNTMgQy0xNS45ODA0Njg1LDIxOC4yODEyNDcgMTQ1LjI3NzM0NCwyOTYuNjY3OTY4IDE0NS4yNzczNDQsMjk2LjY2Nzk2OCBDMTQ1LjI3NzM0NCwyOTYuNjY3OTY4IC0yNS40NDkyMTg3LDI1Ny4yNDIxOTggMy4zOTg0Mzc1LDEwOC40MTAxNTUgQzE2LjMwNzA2NjEsNDEuODExNDE3NCA4NC43Mjc1ODI5LC0xMS45OTIyOTg1IDE3MS41MDc4MTMsMy4yNTAwMDAzOCBaIiBpZD0iUGF0aC0xIiBmaWxsPSIjZmZmZmZmIiBza2V0Y2g6dHlwZT0iTVNTaGFwZUdyb3VwIj48L3BhdGg+CiAgICA8L2c+Cjwvc3ZnPg==);
-}
-
-#waitingTextContainer {
-    position: fixed;
-    top: 50%;
-}
-
-@keyframes rotateBefore {
-    from {
-      transform: rotateX(60deg) rotateY(45deg) rotateZ(0deg);
-    }
-    to {
-      transform: rotateX(60deg) rotateY(45deg) rotateZ(-360deg);
-    }
-}
-
-@keyframes rotateAfter {
-    from {
-      transform: rotateX(240deg) rotateY(45deg) rotateZ(0deg);
-    }
-    to {
-      transform: rotateX(240deg) rotateY(45deg) rotateZ(360deg);
-    }
-}
-
-/*******************************************************************************
- *                                                                             *
- * Login Options View (loginOptions.ejs)                                       *
- *                                                                             *
- ******************************************************************************/
-
-#loginOptionsContainer {
-    position: relative;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    height: 100%;
-    width: 100%;
-    transition: filter 0.25s ease;
-    background: rgba(0, 0, 0, 0.50);
-}
-
-#loginOptionsContent {
-    border-radius: 3px;
-    position: relative;
-    top: -5%;
-}
-
-.loginOptionsMainContent {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-.loginOptionActions {
-    display: flex;
-    flex-direction: column;
-    row-gap: 10px;
-}
-
-.loginOptionButtonContainer {
-    width: 16em;
-}
-
-.loginOptionButton {
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(126, 126, 126, 0.57);
-    border-radius: 3px;
-    height: 50px;
-    width: 100%;
-    text-align: left;
-    padding: 0px 25px;
-    cursor: pointer;
-    outline: none;
-    transition: 0.25s ease;
-    display: flex;
-    align-items: center;
-    column-gap: 5px;
-}
-.loginOptionButton:hover,
-.loginOptionButton:focus {
-    background: rgba(54, 54, 54, 0.25);
-    text-shadow: 0px 0px 20px white;
-}
-
-#loginOptionCancelContainer {
-    position: absolute;
-    bottom: -100px;
-}
-
-#loginOptionCancelButton {
-    background: none;
-    border: none;
-    padding: 2px 0px;
-    font-size: 16px;
-    font-weight: bold;
-    color: lightgrey;
-    cursor: pointer;
-    outline: none;
-    transition: 0.25s ease;
-}
-#loginOptionCancelButton:hover,
-#loginOptionCancelButton:focus {
-    text-shadow: 0px 0px 20px lightgrey;
-}
-#loginOptionCancelButton:active {
-    text-shadow: 0px 0px 20px rgba(211, 211, 211, 0.75);
-    color: rgba(211, 211, 211, 0.75);
-}
-#loginOptionCancelButton:disabled {
-    color: rgba(211, 211, 211, 0.75);
-    pointer-events: none;
-}
-
-
-/*******************************************************************************
- *                                                                             *
  * Settings View (sttings.ejs)                                                 *
  *                                                                             *
  ******************************************************************************/
@@ -1127,12 +275,10 @@ body, button {
 .settingsNavItem:hover,
 .settingsNavItem:focus {
     color: #c1c1c1;
-    text-shadow: 0px 0px 20px #c1c1c1;
 }
 .settingsNavItem[selected] {
     cursor: default;
     color: white;
-    text-shadow: none;
 }
 
 /* Div to add some space between nav items. */
@@ -1167,12 +313,7 @@ body, button {
     outline: none;
     transition: 0.25s ease;
 }
-#settingsNavDone:hover,
-#settingsNavDone:focus {
-    text-shadow: 0px 0px 20px white, 0px 0px 20px white, 0px 0px 20px white;
-}
 #settingsNavDone:active {
-    text-shadow: 0px 0px 20px rgba(255, 255, 255, 0.75), 0px 0px 20px rgba(255, 255, 255, 0.75), 0px 0px 20px rgba(255, 255, 255, 0.75);
     color: rgba(255, 255, 255, 0.75);
 }
 #settingsNavDone:disabled {
@@ -1222,7 +363,6 @@ body, button {
 }
 .settingsTabHeaderText {
     font-size: 20px;
-    font-family: 'Avenir Medium';
 }
 .settingsTabHeaderDesc {
     font-size: 12px;
@@ -1261,7 +401,6 @@ body, button {
     background: none;
     font-size: 12px;
     border-radius: 3px;
-    font-family: 'Avenir Medium';
     transition: 0.25s ease;
     cursor: pointer;
     outline: none;
@@ -1293,7 +432,6 @@ body, button {
     background: rgba(0, 0, 0, 0.25);
     border-radius: 3px;
     border: 1px solid rgba(126, 126, 126, 0.57);
-    font-family: 'Avenir Book';
     transition: 0.25s ease;
 }
 #settingsContainer input[type=number]:focus,
@@ -1322,7 +460,6 @@ body, button {
 }
 .settingsFieldTitle {
     font-size: 14px;
-    font-family: 'Avenir Medium';
     color: rgba(255, 255, 255, 0.95);
 }
 .settingsFieldDesc {
@@ -1468,12 +605,7 @@ input:checked + .toggleSwitchSlider:before {
     white-space: nowrap;
     outline: none;
 }
-.settingsFileSelButton:hover,
-.settingsFileSelButton:focus {
-    text-shadow: 0px 0px 20px white;
-}
 .settingsFileSelButton:active {
-    text-shadow: 0px 0px 20px rgba(255, 255, 255, 0.75);
     color: rgba(255, 255, 255, 0.75);
 }
 
@@ -1483,9 +615,6 @@ input:checked + .toggleSwitchSlider:before {
     margin: 20px 0px;
     color: lightgrey;
     width: 89%;
-}
-.settingsFileSelDesc strong {
-    font-family: 'Avenir Medium';
 }
 
 /* * *
@@ -1524,12 +653,7 @@ input:checked + .toggleSwitchSlider:before {
     outline: none;
     transition: 0.25s ease;
 }
-.settingsAddAuthAccount:hover,
-.settingsAddAuthAccount:focus {
-    text-shadow: 0px 0px 20px white, 0px 0px 20px white, 0px 0px 20px white;
-}
 .settingsAddAuthAccount:active {
-    text-shadow: 0px 0px 20px rgba(255, 255, 255, 0.75), 0px 0px 20px rgba(255, 255, 255, 0.75), 0px 0px 20px rgba(255, 255, 255, 0.75);
     color: rgba(255, 255, 255, 0.75);
 }
 .settingsAddAuthAccount:disabled {
@@ -1593,7 +717,6 @@ input:checked + .toggleSwitchSlider:before {
     font-size: 12px;
     color: grey;
     font-weight: bold;
-    font-family: 'Avenir Medium';
 }
 .settingsAuthAccountDetailValue {
     font-size: 14px;
@@ -1615,13 +738,11 @@ input:checked + .toggleSwitchSlider:before {
     border: none;
     white-space: nowrap;
     background: none;
-    font-family: 'Avenir Medium';
     outline: none;
     transition: 0.25s ease;
 }
 .settingsAuthAccountSelect:hover:not([selected]),
 .settingsAuthAccountSelect:focus:not([selected]) {
-    text-shadow: 0px 0px 20px white, 0px 0px 20px white;
     cursor: pointer;
 }
 .settingsAuthAccount:hover .settingsAuthAccountSelect:not([selected]),
@@ -1640,7 +761,6 @@ input:checked + .toggleSwitchSlider:before {
     background: none;
     font-size: 12px;
     border-radius: 3px;
-    font-family: 'Avenir Medium';
     transition: 0.25s ease;
     cursor: pointer;
     outline: none;
@@ -1750,7 +870,7 @@ input:checked + .toggleSwitchSlider:before {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background-color: #c32625;
+    background-color: var(--li-accent-deep);
     margin-right: 15px;
     transition: 0.25s ease;
 }
@@ -1818,14 +938,8 @@ input:checked + .toggleSwitchSlider:before {
 #settingsDropinFileSystemButton:focus,
 #settingsDropinFileSystemButton[drag] {
     background: rgba(54, 54, 54, 0.25);
-    text-shadow: 0px 0px 20px white;
 }
 /* Refresh instructions on the file system button. */
-#settingsDropinRefreshNote {
-    font-size: 10px;
-    pointer-events: none;
-}
-
 /* Button to remove drop-in mods. */
 .settingsDropinRemoveButton {
     background: none;
@@ -1833,138 +947,14 @@ input:checked + .toggleSwitchSlider:before {
     font-size: 10px;
     text-align: left;
     padding: 0px;
-    color: #c32625;
+    color: var(--li-accent);
     font-weight: bold;
     cursor: pointer;
     outline: none;
     transition: 0.25s ease;
-}
-.settingsDropinRemoveButton:hover,
-.settingsDropinRemoveButton:focus {
-    text-shadow: 0px 0px 20px #c32625, 0px 0px 20px #c32625, 0px 0px 20px #c32625;
 }
 .settingsDropinRemoveButton:active {
-    color: #9b1f1f;
-    text-shadow: 0px 0px 20px #9b1f1f, 0px 0px 20px #9b1f1f, 0px 0px 20px #9b1f1f;
-}
-
-/* Shaderpack settings description. */
-#settingsShaderpackDesc {
-    font-size: 10px;
-    margin: 10px 0px;
-    color: lightgrey;
-    font-weight: bold;
-    width: 89%;
-}
-
-/* Wrapper container. */
-#settingsShaderpackWrapper {
-    display: flex;
-}
-
-/* Button to add shaderpacks. */
-#settingsShaderpackButton {
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(126, 126, 126, 0.57);
-    border-radius: 3px;
-    cursor: pointer;
-    outline: none;
-    transition: 0.25s ease;
-    font-size: 14px;
-    padding: 6px 11px;
-    margin-right: 5px;
-}
-#settingsShaderpackButton:hover,
-#settingsShaderpackButton:focus,
-#settingsShaderpackButton[drag] {
-    background: rgba(54, 54, 54, 0.25);
-    text-shadow: 0px 0px 20px white;
-}
-
-/* Main select container. */
-.settingsSelectContainer {
-    position: relative;
-    width: 50%;
-}
-
-/* Div which displays the selected option. */
-.settingsSelectSelected {
-    border-radius: 3px;
-    border-width: 1px;
-    font-size: 14px;
-    padding: 6px 16px;
-}
-
-/* Style the arrow inside the select element. */
-.settingsSelectSelected:after {
-    position: absolute;
-    content: "";
-    top: calc(50% - 3px);
-    right: 10px;
-    width: 0;
-    height: 0;
-    border: 6px solid transparent;
-    border-color: rgba(126, 126, 126, 0.57) transparent transparent transparent;
-}
-
-/* Point the arrow upwards when the select box is open (active). */
-.settingsSelectSelected.select-arrow-active:after {
-    border-color: transparent transparent rgba(126, 126, 126, 0.57) transparent;
-    top: 7px;
-}
-.settingsSelectSelected.select-arrow-active {
-    border-radius: 3px 3px 0px 0px;
-}
-
-/* Options content container. */
-.settingsSelectOptions {
-    position: absolute;
-    top: 100%;
-    left: 0;
-    right: 0;
-    z-index: 99;
-    max-height: 300%;
-    overflow-y: scroll;
-    border: 1px solid rgba(126, 126, 126, 0.57);
-    border-top: none;
-    border-radius: 0px 0px 3px 3px;
-}
-/* Hide the items when the select box is closed. */
-.settingsSelectOptions[hidden] {
-    display: none;
-}
-.settingsSelectOptions::-webkit-scrollbar {
-    width: 2px;
-}
-.settingsSelectOptions::-webkit-scrollbar-track {
-    display: none;
-}
-.settingsSelectOptions::-webkit-scrollbar-thumb {
-    border-radius: 10px;
-    box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.50);
-}
-
-/* Shared styles between options and selection div. */
-.settingsSelectOptions div,
-.settingsSelectSelected {
-    background: rgba(0, 0, 0, 0.25);
-    border-style: solid;
-    border-color: rgba(126, 126, 126, 0.57);
-    color: #ffffff;
-    cursor: pointer;
-}
-.settingsSelectOptions div {
-    border-width: 0px 0px 1px 0px;
-    font-size: 12px;
-    padding: 4px 16px;
-}
-.settingsSelectOptions div:last-child {
-    border-bottom: none;
-}
-
-/* Hover + selected styles. */
-.settingsSelectOptions div:hover, .settingsSelectOptions div[selected] {
-    background-color: rgba(255, 255, 255, 0.25) !important;
+    color: var(--li-accent-dark);
 }
 
 /* * *
@@ -2109,15 +1099,6 @@ input:checked + .toggleSwitchSlider:before {
     background: rgba(126, 126, 126, 0.87);
 }
 
-/* Description for the JVM options setting. */
-#settingsJVMOptsDesc {
-    font-size: 10px;
-    margin: 20px 0px;
-    color: lightgrey;
-    font-weight: bold;
-    width: 89%;
-}
-
 /* * *
 * Settings View (Launcher Tab)
 * * */
@@ -2195,7 +1176,6 @@ input:checked + .toggleSwitchSlider:before {
 /* Release type text. */
 #settingsAboutCurrentVersionTitle {
     font-size: 12px;
-    font-family: 'Avenir Medium';
     color: #23aa23;
     font-weight: bold;
 }
@@ -2284,7 +1264,6 @@ input:checked + .toggleSwitchSlider:before {
     background-color: rgba(255, 255, 255, 0.25);
     color: white;
     border-radius: 3px;
-    font-family: 'Avenir Book';
 }
 .settingsChangelogText li+li {
     margin-top: .25em;
@@ -2394,7 +1373,6 @@ input:checked + .toggleSwitchSlider:before {
 /* Release type text. */
 #settingsUpdateVersionTitle {
     font-size: 12px;
-    font-family: 'Avenir Medium';
     color: #23aa23;
     font-weight: bold;
 }
@@ -2427,12 +1405,7 @@ input:checked + .toggleSwitchSlider:before {
     text-align: left;
     transition: 0.25s ease;
 }
-#settingsUpdateActionButton:hover,
-#settingsUpdateActionButton:focus {
-    text-shadow: 0px 0px 20px white, 0px 0px 20px white, 0px 0px 20px white;
-}
 #settingsUpdateActionButton:active {
-    text-shadow: 0px 0px 20px #c7c7c7, 0px 0px 20px #c7c7c7, 0px 0px 20px #c7c7c7;
     color: #c7c7c7;
 }
 #settingsUpdateActionButton:disabled {
@@ -2593,20 +1566,14 @@ input:checked + .toggleSwitchSlider:before {
 #newsArticleTitle {
     font-size: 18px;
     font-weight: bold;
-    font-family: 'Avenir Medium';
     color: white;
     text-decoration: none;
     transition: 0.25s ease;
     outline: none;
     text-align: right;
 }
-#newsArticleTitle:hover,
-#newsArticleTitle:focus {
-    text-shadow: 0px 0px 20px white;
-}
 #newsArticleTitle:active {
     color: #c7c7c7;
-    text-shadow: 0px 0px 20px #c7c7c7;
 }
 
 /* News meta container. */
@@ -2716,13 +1683,8 @@ input:checked + .toggleSwitchSlider:before {
     border-bottom: 1px solid white;
     padding-bottom: 15px;
 }
-.bbCodeSpoilerButton:hover,
-.bbCodeSpoilerButton:focus {
-    text-shadow: 0px 0px 20px #ffffff, 0px 0px 20px #ffffff, 0px 0px 20px #ffffff;
-}
 .bbCodeSpoilerButton:active {
     color: #c7c7c7;
-    text-shadow: 0px 0px 20px #c7c7c7, 0px 0px 20px #c7c7c7, 0px 0px 20px #c7c7c7;
 }
 .bbCodeSpoilerText {
     display: none;
@@ -2834,13 +1796,8 @@ input:checked + .toggleSwitchSlider:before {
     outline: none;
     transition: 0.25s ease;
 }
-#newsErrorRetry:focus,
-#newsErrorRetry:hover {
-    text-shadow: 0px 0px 20px white;
-}
 #newsErrorRetry:active {
     color: #c7c7c7;
-    text-shadow: 0px 0px 20px #c7c7c7;
 }
 
 /*******************************************************************************
@@ -2910,7 +1867,6 @@ input:checked + .toggleSwitchSlider:before {
     z-index: 1;
     top: 115%;
     left: -17.5px;
-    font-family: 'Avenir Medium';
     font-size: 12px;
     transition: visibility 0s linear 0.25s, opacity 0.25s ease;
 }
@@ -3017,7 +1973,6 @@ input:checked + .toggleSwitchSlider:before {
     min-width: 135px;
     font-weight: 900;
     letter-spacing: 1px;
-    text-shadow: 0px 0px 20px black;
     position: absolute;
     right: 95px;
     text-align: right;
@@ -3164,14 +2119,6 @@ input:checked + .toggleSwitchSlider:before {
     fill: #ea0202;
 }
 
-/* Discord icon colors. */
-#discordSVG:hover,
-#discordURL:focus #discordSVG {
-    fill: #7288d9;
-}
-#discordSVG:active {
-    fill: #657ac4;
-}
 
 /*******************************************************************************
  *                                                                             *
@@ -3184,7 +2131,6 @@ input:checked + .toggleSwitchSlider:before {
     font-size: 9px;
     letter-spacing: 1px;
     font-weight: bold;
-    text-shadow: 0px 0px 0px #bebcbb;
 }
 
 /* Divider used on the bottom of the landing view. */
@@ -3211,7 +2157,6 @@ input:checked + .toggleSwitchSlider:before {
     color: #949494;
     font-size: 8px;
     font-weight: 900;
-    text-shadow: 0px 0px 20px #949494;
     margin-left: 10px;
 }
 
@@ -3227,7 +2172,6 @@ input:checked + .toggleSwitchSlider:before {
     font-size: 30px;
     color: #848484;
     margin-left: 15px;
-    font-family: 'sans-serif';
 }
 
 /* Tooltip which displays more details about the mojang statuses. */
@@ -3242,7 +2186,6 @@ input:checked + .toggleSwitchSlider:before {
     border-radius: 4px;
     padding: 5px 10px;
     z-index: 1;
-    font-family: 'Avenir Medium';
     font-size: 12px;
     transition: visibility 0s linear 0.25s, opacity 0.25s ease;
     bottom: calc(100% + 15px);
@@ -3329,13 +2272,8 @@ input:checked + .toggleSwitchSlider:before {
     cursor: pointer;
     outline: none;
 }
-#newsButton:hover #newsButtonText,
-#newsButton:focus #newsButtonText {
-    text-shadow: 0px 0px 20px #fff, 0px 0px 20px #fff;
-}
 #newsButton:active {
     color: #c7c7c7;
-    text-shadow: 0px 0px 20px #c7c7c7, 0px 0px 20px #c7c7c7;
 }
 
 #newsButton:hover #newsButtonSVG,
@@ -3375,7 +2313,6 @@ input:checked + .toggleSwitchSlider:before {
     color: white;
     font-weight: 900;
     letter-spacing: 2px;
-    text-shadow: 0px 0px 0px #bebcbb;
     font-size: 11px;
     line-height: 30px;
     display: flex;
@@ -3400,19 +2337,13 @@ input:checked + .toggleSwitchSlider:before {
     cursor: pointer;
     font-weight: 900;
     letter-spacing: 2px;
-    text-shadow: 0px 0px 0px #bebcbb;
     font-size: 20px;
     padding: 0px;
     transition: 0.25s ease;
     outline: none;
 }
-#launch_button:hover,
-#launch_button:focus {
-    text-shadow: 0px 0px 20px #fff, 0px 0px 20px #fff;
-}
 #launch_button:active {
     color: #c7c7c7;
-    text-shadow: 0px 0px 20px #c7c7c7, 0px 0px 20px #c7c7c7;
 }
 #launch_button:disabled {
     color: #c7c7c7;
@@ -3436,7 +2367,6 @@ input:checked + .toggleSwitchSlider:before {
 #launch_progress_label {
     font-weight: 900;
     letter-spacing: 1px;
-    text-shadow: 0px 0px 0px #bebcbb;
     font-size: 20px;
     min-width: 53.21px;
     max-width: 53.21px;
@@ -3460,13 +2390,8 @@ input:checked + .toggleSwitchSlider:before {
     padding: 0px;
     transition: 0.25s ease;
 }
-#server_selection_button:hover,
-#server_selection_button:focus {
-    text-shadow: 0px 0px 20px #fff, 0px 0px 20px #fff, 0px 0px 20px #fff;
-}
 #server_selection_button:active {
     color: #c7c7c7;
-    text-shadow: 0px 0px 20px #c7c7c7, 0px 0px 20px #c7c7c7, 0px 0px 20px #c7c7c7;
 }
 
 /* Progress bar styles. */
@@ -3557,7 +2482,6 @@ input:checked + .toggleSwitchSlider:before {
 
 /* Overlay title styles. */
 #overlayTitle {
-    font-family: 'Avenir Medium';
     font-size: 20px;
     font-weight: bold;
     letter-spacing: 1px;
@@ -3583,7 +2507,6 @@ input:checked + .toggleSwitchSlider:before {
     background: none;
     border: 1px solid #ffffff;
     color: white;
-    font-family: 'Avenir Medium';
     font-weight: bold;
     border-radius: 2px;
     padding: 0px 8.1px;
@@ -3623,8 +2546,7 @@ input:checked + .toggleSwitchSlider:before {
 * * */
 
 /* Server selection content container. */
-#serverSelectContent,
-#accountSelectContent {
+#serverSelectContent {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -3633,9 +2555,7 @@ input:checked + .toggleSwitchSlider:before {
 }
 
 /* Server selection header. */
-#serverSelectHeader,
-#accountSelectHeader {
-    font-family: 'Avenir Medium';
+#serverSelectHeader {
     font-size: 20px;
     font-weight: bold;
     color: #fff;
@@ -3643,8 +2563,7 @@ input:checked + .toggleSwitchSlider:before {
 }
 
 /* Wrapper div for the list of available servers. */
-#serverSelectList,
-#accountSelectList {
+#serverSelectList {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -3654,21 +2573,17 @@ input:checked + .toggleSwitchSlider:before {
 }
 
 /* Scrollable div which lists the available servers. */
-#serverSelectListScrollable,
-#accountSelectListScrollable {
+#serverSelectListScrollable {
     padding: 0px 5px;
     overflow-y: scroll;
 }
-#serverSelectListScrollable::-webkit-scrollbar,
-#accountSelectListScrollable::-webkit-scrollbar {
+#serverSelectListScrollable::-webkit-scrollbar {
     width: 2px;
 }
-#serverSelectListScrollable::-webkit-scrollbar-track,
-#accountSelectListScrollable::-webkit-scrollbar-track {
+#serverSelectListScrollable::-webkit-scrollbar-track {
     display: none;
 }
-#serverSelectListScrollable::-webkit-scrollbar-thumb,
-#accountSelectListScrollable::-webkit-scrollbar-thumb {
+#serverSelectListScrollable::-webkit-scrollbar-thumb {
     border-radius: 10px;
     box-shadow: inset 0 0 10px rgba(255, 255, 255, 0.50);
 }
@@ -3696,52 +2611,6 @@ input:checked + .toggleSwitchSlider:before {
 .serverListing:focus {
     outline: none;
     opacity: 1.0;
-}
-
-.accountListing {
-    color: white;
-    border: 1px solid rgba(126, 126, 126, 0.57);
-    border-radius: 3px;
-    padding: 5px 45px;
-    width: 250px;
-    display: flex;
-    justify-content: flex-start;
-    align-items: center;
-    opacity: 0.6;
-    transition: 0.25s ease;
-    cursor: pointer;
-    position: relative;
-    background: rgba(0, 0, 0, 0.25);
-}
-.accountListing[selected] {
-    cursor: default;
-    opacity: 1.0;
-}
-.accountListing:hover,
-.accountListing:focus {
-    outline: none;
-    opacity: 1.0;
-}
-
-.accountListingName {
-    display: flex;
-    height: 100%;
-    width: 100%;
-    padding-left: 10px;
-}
-
-/* Add spacing between server listings. */
-#serverSelectListScrollable > .serverListing:not(:first-child):not(:last-child),
-#accountSelectListScrollable > .accountListing:not(:first-child):not(:last-child) {
-    margin: 5px 0px;
-}
-#serverSelectListScrollable > .serverListing:first-child,
-#accountSelectListScrollable > .accountListing:first-child {
-    margin-bottom: 5px;
-}
-#serverSelectListScrollable > .serverListing:last-child,
-#accountSelectListScrollable > .accountListing:last-child {
-    margin-top: 5px;
 }
 
 /* Server listing image. */
@@ -3843,8 +2712,7 @@ input:checked + .toggleSwitchSlider:before {
 }
 
 /* Content container which contains the server select actions. */
-#serverSelectActions,
-#accountSelectActions {
+#serverSelectActions {
     display: flex;
     flex-direction: column;
     justify-content: center;
@@ -3853,12 +2721,10 @@ input:checked + .toggleSwitchSlider:before {
 }
 
 /* Server selection confirm button styles. */
-#serverSelectConfirm,
-#accountSelectConfirm {
+#serverSelectConfirm {
     background: none;
     border: 1px solid #ffffff;
     color: white;
-    font-family: 'Avenir Medium';
     font-weight: bold;
     border-radius: 2px;
     padding: 0px 8.1px;
@@ -3866,22 +2732,13 @@ input:checked + .toggleSwitchSlider:before {
     transition: 0.25s ease;
     min-height: 20.67px;
 }
-#serverSelectConfirm:hover,
-#serverSelectConfirm:focus,
-#accountSelectConfirm:hover,
-#accountSelectConfirm:focus {
-    box-shadow: 0px 0px 10px 0px #fff;
-    outline: none;
-}
-#serverSelectConfirm:active,
-#accountSelectConfirm:active {
+#serverSelectConfirm:active {
     border-color: rgba(255, 255, 255, 0.75);
     color: rgba(255, 255, 255, 0.75);
 }
 
 /* Server selection cancel button styles. */
-#serverSelectCancel,
-#accountSelectCancel {
+#serverSelectCancel {
     font-weight: bold;
     font-size: 10px;
     text-decoration: none;
@@ -3893,76 +2750,6 @@ input:checked + .toggleSwitchSlider:before {
     outline: none;
     cursor: pointer;
 }
-#serverSelectCancel:hover,
-#serverSelectCancel:focus,
-#accountSelectCancel:hover,
-#accountSelectCancel:focus {
-    color: rgba(255, 255, 255, 0.75);
-}
-#serverSelectCancel:active,
-#accountSelectCancel:active {
+#serverSelectCancel:active {
     color: rgba(165, 165, 165, 0.75);
-}
-
-/*******************************************************************************
- *                                                                             *
- * Loading Element (app.ejs)                                                   *
- *                                                                             *
- ******************************************************************************/
-
-/* Loading container, placed above everything. */
-#loadingContainer {
-    position: absolute;
-    z-index: 400;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 100%;
-    height: calc(100% - 22px);
-}
-
-/* Loading content container. */
-#loadingContent {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Spinner container. */
-#loadSpinnerContainer {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
-/* Stationary image for the spinner. */
-#loadCenterImage {
-    position: absolute;
-    width: 277px;
-    height: auto;
-}
-
-/* Rotating image for the spinner. */
-#loadSpinnerImage {
-    width: 280px;
-    height: auto;
-    z-index: 400;
-}
-
-/* Rotating animation for the spinner. */
-@keyframes rotating {
-    from {
-        transform: rotate(0deg);
-    }
-    to {
-        transform: rotate(360deg);
-    }
-}
-
-/* Class which is applied when the spinner image is spinning. */
-.rotating {
-    animation: rotating 10s linear infinite;
 }

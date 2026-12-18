@@ -4,6 +4,8 @@
 
 /* Overlay Wrapper Functions */
 
+const OverlayConfig = require('./assets/js/lisyanskconfig')
+
 /**
  * Check to see if the overlay is visible.
  * 
@@ -14,27 +16,31 @@ function isOverlayVisible(){
 }
 
 let overlayHandlerContent
+let overlayDismissable = false
 
 /**
- * Overlay keydown handler for a non-dismissable overlay.
+ * Keep keyboard navigation in the active dialog.
  * 
  * @param {KeyboardEvent} e The keydown event.
  */
 function overlayKeyHandler (e){
-    if(e.key === 'Enter' || e.key === 'Escape'){
-        document.getElementById(overlayHandlerContent).getElementsByClassName('overlayKeybindEnter')[0].click()
+    const dialog = document.getElementById(overlayHandlerContent)
+    if(e.key === 'Tab'){
+        const controls = Array.from(dialog.querySelectorAll('button:not(:disabled), a[href]'))
+            .filter(control => !control.closest('[inert]') && control.getClientRects().length > 0)
+        const nextBoundary = e.shiftKey ? controls.at(-1) : controls[0]
+        const currentBoundary = e.shiftKey ? controls[0] : controls.at(-1)
+        if(e.target === currentBoundary || !controls.includes(e.target)){
+            e.preventDefault()
+            nextBoundary?.focus()
+        }
+        return
     }
-}
-/**
- * Overlay keydown handler for a dismissable overlay.
- * 
- * @param {KeyboardEvent} e The keydown event.
- */
-function overlayKeyDismissableHandler (e){
-    if(e.key === 'Enter'){
-        document.getElementById(overlayHandlerContent).getElementsByClassName('overlayKeybindEnter')[0].click()
+    if(e.key === 'Enter' && !e.target.closest?.('button, a[href]')){
+        dialog.querySelector('.overlayKeybindEnter')?.click()
     } else if(e.key === 'Escape'){
-        document.getElementById(overlayHandlerContent).getElementsByClassName('overlayKeybindEsc')[0].click()
+        e.preventDefault()
+        dialog.querySelector(overlayDismissable ? '.overlayKeybindEsc' : '.overlayKeybindEnter')?.click()
     }
 }
 
@@ -47,14 +53,10 @@ function overlayKeyDismissableHandler (e){
  */
 function bindOverlayKeys(state, content, dismissable){
     overlayHandlerContent = content
+    overlayDismissable = dismissable
     document.removeEventListener('keydown', overlayKeyHandler)
-    document.removeEventListener('keydown', overlayKeyDismissableHandler)
     if(state){
-        if(dismissable){
-            document.addEventListener('keydown', overlayKeyDismissableHandler)
-        } else {
-            document.addEventListener('keydown', overlayKeyHandler)
-        }
+        document.addEventListener('keydown', overlayKeyHandler)
     }
 }
 
@@ -74,10 +76,10 @@ function toggleOverlay(toggleState, dismissable = false, content = 'overlayConte
         dismissable = false
     }
     bindOverlayKeys(toggleState, content, dismissable)
+    const main = document.getElementById('main')
+    main.inert = toggleState
+    main.toggleAttribute('overlay', toggleState)
     if(toggleState){
-        document.getElementById('main').setAttribute('overlay', true)
-        // Make things untabbable.
-        $('#main *').attr('tabindex', '-1')
         $('#' + content).parent().children().hide()
         $('#' + content).show()
         if(dismissable){
@@ -85,41 +87,29 @@ function toggleOverlay(toggleState, dismissable = false, content = 'overlayConte
         } else {
             $('#overlayDismiss').hide()
         }
-        $('#overlayContainer').fadeIn({
-            duration: 250,
-            start: () => {
-                if(getCurrentView() === VIEWS.settings){
-                    document.getElementById('settingsContainer').style.backgroundColor = 'transparent'
-                }
-            }
-        })
+        $('#overlayContainer').stop(true, true).fadeIn(250)
+        const dialog = document.getElementById(content)
+        const initialFocus = dialog.querySelector('button[selected]') ?? dialog.querySelector('.overlayKeybindEnter')
+        initialFocus?.focus({ preventScroll: true })
     } else {
-        document.getElementById('main').removeAttribute('overlay')
-        // Make things tabbable.
-        $('#main *').removeAttr('tabindex')
-        $('#overlayContainer').fadeOut({
-            duration: 250,
-            start: () => {
-                if(getCurrentView() === VIEWS.settings){
-                    document.getElementById('settingsContainer').style.backgroundColor = 'rgba(0, 0, 0, 0.50)'
-                }
-            },
-            complete: () => {
-                $('#' + content).parent().children().hide()
-                $('#' + content).show()
-                if(dismissable){
-                    $('#overlayDismiss').show()
-                } else {
-                    $('#overlayDismiss').hide()
-                }
-            }
-        })
+        $('#overlayContainer').stop(true, true).fadeOut(250)
     }
 }
 
-async function toggleServerSelection(toggleState){
+let serverSelectionTrigger
+async function toggleServerSelection(toggleState, trigger = document.activeElement){
+    if(settingsSaveInProgress){
+        return
+    }
     await prepareServerSelectionList()
+    serverSelectionTrigger = trigger
     toggleOverlay(toggleState, true, 'serverSelectContent')
+}
+
+function closeServerSelection(){
+    toggleOverlay(false)
+    serverSelectionTrigger?.focus()
+    serverSelectionTrigger = null
 }
 
 /**
@@ -171,62 +161,57 @@ function setDismissHandler(handler){
 
 /* Server Select View */
 
-document.getElementById('serverSelectConfirm').addEventListener('click', async () => {
-    const listings = document.getElementsByClassName('serverListing')
-    for(let i=0; i<listings.length; i++){
-        if(listings[i].hasAttribute('selected')){
-            const serv = (await DistroAPI.getDistribution()).getServerById(listings[i].getAttribute('servid'))
-            updateSelectedServer(serv)
-            refreshServerStatus(true)
-            toggleOverlay(false)
-            return
-        }
-    }
-    // None are selected? Not possible right? Meh, handle it.
-    if(listings.length > 0){
-        const serv = (await DistroAPI.getDistribution()).getServerById(listings[i].getAttribute('servid'))
-        updateSelectedServer(serv)
-        toggleOverlay(false)
-    }
-})
+const serverSelectConfirm = document.getElementById('serverSelectConfirm')
+const serverSelectCancel = document.getElementById('serverSelectCancel')
+const serverSelectList = document.getElementById('serverSelectListScrollable')
 
-document.getElementById('accountSelectConfirm').addEventListener('click', async () => {
-    const listings = document.getElementsByClassName('accountListing')
-    for(let i=0; i<listings.length; i++){
-        if(listings[i].hasAttribute('selected')){
-            const authAcc = ConfigManager.setSelectedAccount(listings[i].getAttribute('uuid'))
-            ConfigManager.save()
-            updateSelectedAccount(authAcc)
-            if(getCurrentView() === VIEWS.settings) {
-                await prepareSettings()
-            }
-            toggleOverlay(false)
-            validateSelectedAccount()
-            return
-        }
+serverSelectConfirm.addEventListener('click', async () => {
+    const listing = document.querySelector('#serverSelectListScrollable .serverListing[selected]')
+    const selected = OverlayConfig.getServer(listing?.getAttribute('servid'))
+    const previous = OverlayConfig.getServer(ConfigManager.getSelectedServer())
+    if(selected == null || selected.id === previous?.id){
+        closeServerSelection()
+        return
     }
-    // None are selected? Not possible right? Meh, handle it.
-    if(listings.length > 0){
-        const authAcc = ConfigManager.setSelectedAccount(listings[0].getAttribute('uuid'))
-        ConfigManager.save()
-        updateSelectedAccount(authAcc)
-        if(getCurrentView() === VIEWS.settings) {
+
+    const fromSettings = getCurrentView() === VIEWS.settings
+    serverSelectConfirm.disabled = true
+    serverSelectCancel.disabled = true
+    serverSelectList.inert = true
+    try {
+        if(fromSettings){
+            await fullSettingsSave()
+        }
+        updateSelectedServer(selected)
+        if(fromSettings){
             await prepareSettings()
         }
-        toggleOverlay(false)
-        validateSelectedAccount()
+        refreshServerStatus()
+        closeServerSelection()
+    } catch (error) {
+        if(ConfigManager.getSelectedServer() !== previous?.id){
+            try {
+                updateSelectedServer(previous)
+                if(fromSettings){
+                    await prepareSettings()
+                }
+                refreshServerStatus()
+            } catch (rollbackError) {
+                settingsLogger.error('Unable to restore the previous server settings.', rollbackError)
+            }
+        }
+        serverSelectionTrigger = null
+        showSettingsSaveError(error, 'settings.saveError.serverTitle')
+    } finally {
+        serverSelectConfirm.disabled = false
+        serverSelectCancel.disabled = false
+        serverSelectList.inert = false
     }
 })
 
 // Bind server select cancel button.
-document.getElementById('serverSelectCancel').addEventListener('click', () => {
-    toggleOverlay(false)
-})
-
-document.getElementById('accountSelectCancel').addEventListener('click', () => {
-    $('#accountSelectContent').fadeOut(250, () => {
-        $('#overlayContent').fadeIn(250)
-    })
+serverSelectCancel.addEventListener('click', () => {
+    closeServerSelection()
 })
 
 function setServerListingHandlers(){
@@ -240,85 +225,31 @@ function setServerListingHandlers(){
             for(let i=0; i<cListings.length; i++){
                 if(cListings[i].hasAttribute('selected')){
                     cListings[i].removeAttribute('selected')
+                    cListings[i].setAttribute('aria-pressed', 'false')
                 }
             }
             val.setAttribute('selected', '')
-            document.activeElement.blur()
-        }
-    })
-}
-
-function setAccountListingHandlers(){
-    const listings = Array.from(document.getElementsByClassName('accountListing'))
-    listings.map((val) => {
-        val.onclick = e => {
-            if(val.hasAttribute('selected')){
-                return
-            }
-            const cListings = document.getElementsByClassName('accountListing')
-            for(let i=0; i<cListings.length; i++){
-                if(cListings[i].hasAttribute('selected')){
-                    cListings[i].removeAttribute('selected')
-                }
-            }
-            val.setAttribute('selected', '')
-            document.activeElement.blur()
+            val.setAttribute('aria-pressed', 'true')
         }
     })
 }
 
 async function populateServerListings(){
-    const distro = await DistroAPI.getDistribution()
     const giaSel = ConfigManager.getSelectedServer()
-    const servers = distro.servers
     let htmlString = ''
-    for(const serv of servers){
-        htmlString += `<button class="serverListing" servid="${serv.rawServer.id}" ${serv.rawServer.id === giaSel ? 'selected' : ''}>
-            <img class="serverListingImg" src="${serv.rawServer.icon}"/>
+    for(const serv of OverlayConfig.SERVERS){
+        const selected = serv.id === giaSel
+        htmlString += `<button type="button" class="serverListing" servid="${serv.id}" aria-pressed="${selected}" ${selected ? 'selected' : ''}>
             <div class="serverListingDetails">
-                <span class="serverListingName">${serv.rawServer.name}</span>
-                <span class="serverListingDescription">${serv.rawServer.description}</span>
-                <div class="serverListingInfo">
-                    <div class="serverListingVersion">${serv.rawServer.minecraftVersion}</div>
-                    <div class="serverListingRevision">${serv.rawServer.version}</div>
-                    ${serv.rawServer.mainServer ? `<div class="serverListingStarWrapper">
-                        <svg id="Layer_1" viewBox="0 0 107.45 104.74" width="20px" height="20px">
-                            <defs>
-                                <style>.cls-1{fill:#fff;}.cls-2{fill:none;stroke:#fff;stroke-miterlimit:10;}</style>
-                            </defs>
-                            <path class="cls-1" d="M100.93,65.54C89,62,68.18,55.65,63.54,52.13c2.7-5.23,18.8-19.2,28-27.55C81.36,31.74,63.74,43.87,58.09,45.3c-2.41-5.37-3.61-26.52-4.37-39-.77,12.46-2,33.64-4.36,39-5.7-1.46-23.3-13.57-33.49-20.72,9.26,8.37,25.39,22.36,28,27.55C39.21,55.68,18.47,62,6.52,65.55c12.32-2,33.63-6.06,39.34-4.9-.16,5.87-8.41,26.16-13.11,37.69,6.1-10.89,16.52-30.16,21-33.9,4.5,3.79,14.93,23.09,21,34C70,86.84,61.73,66.48,61.59,60.65,67.36,59.49,88.64,63.52,100.93,65.54Z"/>
-                            <circle class="cls-2" cx="53.73" cy="53.9" r="38"/>
-                        </svg>
-                        <span class="serverListingStarTooltip">${Lang.queryJS('settings.serverListing.mainServer')}</span>
-                    </div>` : ''}
-                </div>
+                <span class="serverListingName">${serv.name}</span>
+                <span class="serverListingDescription">${serv.address}</span>
             </div>
         </button>`
     }
     document.getElementById('serverSelectListScrollable').innerHTML = htmlString
-
-}
-
-function populateAccountListings(){
-    const accountsObj = ConfigManager.getAuthAccounts()
-    const accounts = Array.from(Object.keys(accountsObj), v=>accountsObj[v])
-    let htmlString = ''
-    for(let i=0; i<accounts.length; i++){
-        htmlString += `<button class="accountListing" uuid="${accounts[i].uuid}" ${i===0 ? 'selected' : ''}>
-            <img src="https://mc-heads.net/head/${accounts[i].uuid}/40">
-            <div class="accountListingName">${accounts[i].displayName}</div>
-        </button>`
-    }
-    document.getElementById('accountSelectListScrollable').innerHTML = htmlString
-
 }
 
 async function prepareServerSelectionList(){
     await populateServerListings()
     setServerListingHandlers()
-}
-
-function prepareAccountSelectionList(){
-    populateAccountListings()
-    setAccountListingHandlers()
 }

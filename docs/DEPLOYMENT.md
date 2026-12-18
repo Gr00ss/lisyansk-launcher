@@ -14,7 +14,7 @@ GitHub используется только для бинарника лаун�
 
 `app/assets/js/lisyanskconfig.js`:
 
-- `SERVER_ADDRESS = 'lisyansk.xyz:25565'` — сервер для онлайна и автоподключения.
+- `SERVERS` — два доступных сервера: `Lisyansk` (`lisyansk.xyz:25565`, `distroId: lisyansk-main`) и `LisyanskTEST` (`lisyansk.xyz:25566`, `distroId: lisyansk-test-main`). Выбор хранится в `config.json`; индикатор онлайна и автоподключение используют адрес выбранного сервера. `distroId` указывает на запись в `distribution.json`, поэтому позже у серверов могут быть разные сборки.
 - `AUTH_BASE_URL = 'https://auth.lisyansk.xyz/authlib-injector'` — metadata
   authlib-injector / minecrauth; эндпоинты `/authserver/*`.
 - `AUTHLIB_INJECTOR_JAR_URL`, `AUTHLIB_INJECTOR_JAR_SHA256` — агент 1.2.8.
@@ -125,7 +125,7 @@ electron-builder загрузит установщики и `latest.yml` в GitH
 
 ## Чек-лист
 
-- [ ] `SERVER_ADDRESS` = `lisyansk.xyz:25565`.
+- [ ] Адреса в `SERVERS` актуальны (25565 / 25566).
 - [ ] `CLIENT_BASE_URL` указывает на ваш сервер, манифест без агрессивного кэша.
 - [ ] `client/common/` и `client/distribution.json` — актуальная сборка.
 - [ ] Версии в `client-version.json` и манифесте совпадают.

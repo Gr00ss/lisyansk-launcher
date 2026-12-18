@@ -1,291 +1,203 @@
-/*******************************************************************************
- *                                                                             *
- * Lisyansk palette                                                            *
- *                                                                             *
- * Single accent colour: #fc9c42. This file re-tints the stock styles         *
- * (including colours applied inline from JS) without touching any artwork.   *
- *                                                                             *
- ******************************************************************************/
-
 :root {
+    color-scheme: dark;
     --li-accent: #fc9c42;
     --li-accent-dark: #c9701f;
     --li-accent-deep: #8a4a12;
     --li-accent-soft: rgba(252, 156, 66, 0.22);
     --li-accent-faint: rgba(252, 156, 66, 0.10);
-    --li-surface: rgba(52, 27, 8, 0.62);
-    --li-text: #fff4e8;
+    --li-accent-border: rgba(252, 156, 66, 0.64);
+    --li-text: #fff3e7;
+    --li-muted: #c9b8a8;
+    --li-bg: #171310;
+    --li-frame: #191410;
+    --li-surface: #2b211b;
+    --li-border: rgba(240, 216, 190, 0.18);
+    --li-border-hover: rgba(240, 216, 190, 0.42);
+    --li-canvas: radial-gradient(ellipse at 12% 0%, #3d2c20, #241b16 48%, var(--li-bg) 100%);
+    --li-panel: linear-gradient(155deg, rgba(247, 180, 119, 0.10), rgba(32, 24, 19, 0.69));
+    --li-glass: linear-gradient(145deg, rgba(248, 220, 187, 0.14), rgba(248, 220, 187, 0.045));
+    --li-primary: linear-gradient(145deg, rgba(252, 156, 66, 0.36), rgba(252, 156, 66, 0.13));
+    --li-radius: 20px;
+    --li-control-radius: 12px;
+    --li-gutter: clamp(12px, 2.45vw, 36px);
+    --li-frame-height: 22px;
 }
 
-/* Base text. */
-body, button {
+html,
+body {
+    height: 100%;
+    overflow: hidden;
+}
+body {
+    background: var(--li-canvas);
+    color: var(--li-text);
+    accent-color: var(--li-accent);
+    scrollbar-color: #9a6e4a transparent;
+}
+button {
     color: var(--li-text);
 }
-
-/* Warm tinted surfaces. */
-#welcomeContainer,
-#loginContainer,
-#waitingContainer,
-#settingsContainer,
-#overlayContainer {
-    background: var(--li-surface) !important;
+#main,
+#overlayContainer,
+#loadingContainer {
+    position: absolute;
+    inset: var(--li-frame-height) 0 0;
+    width: auto;
+    height: auto;
+}
+#main {
+    z-index: 10;
+    display: none;
+}
+#main[overlay] {
+    filter: blur(5px);
 }
 #frameBar {
-    background-color: rgba(35, 17, 4, 0.85) !important;
+    background: var(--li-frame);
 }
-#landingContainer > #lower {
-    background: linear-gradient(to top, rgba(60, 30, 8, 0.85), rgba(252, 156, 66, 0)) !important;
+.frameButton:is(:hover, :focus, :active) {
+    background: var(--li-accent-soft);
 }
-#landingContainer {
-    background: rgba(252, 156, 66, 0.07) !important;
+#frameButton_close:is(:hover, :focus, :active) {
+    background: var(--li-accent-dark);
+}
+#frameButtonDarwin_close { background-color: var(--li-accent); }
+#frameButtonDarwin_minimize { background-color: var(--li-accent-dark); }
+#frameButtonDarwin_restoredown { background-color: var(--li-accent-deep); }
+
+.ui-panel {
+    box-sizing: border-box;
+    min-width: 0;
+    border: 1px solid var(--li-border);
+    border-radius: var(--li-radius);
+    background: var(--li-panel);
+}
+.ui-title {
+    margin: 0;
+    font-weight: 700;
+    line-height: 1.13;
+    letter-spacing: -0.035em;
+    overflow-wrap: anywhere;
 }
 
-/* Frame buttons. */
-.frameButton:hover,
-.frameButton:focus,
-.frameButton:active {
-    background: var(--li-accent-soft) !important;
+.ui-glass,
+#settingsContainer :is(button, .settingsAboutButton),
+#overlayContainer button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-sizing: border-box;
+    min-height: 36px;
+    padding: 7px 12px;
+    border: 1px solid var(--li-border);
+    border-radius: var(--li-control-radius);
+    background: var(--li-glass);
+    backdrop-filter: blur(14px) saturate(115%);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.07);
+    color: var(--li-text);
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color 140ms ease, border-color 140ms ease;
 }
-#frameButton_close:hover,
-#frameButton_close:focus,
-#frameButton_close:active {
-    background: var(--li-accent-dark) !important;
+.ui-glass:hover:not(:disabled),
+#settingsContainer :is(button, .settingsAboutButton):is(:hover, :focus-visible):not(:disabled),
+#overlayContainer button:is(:hover, :focus-visible):not(:disabled) {
+    border-color: var(--li-border-hover);
+    background-color: var(--li-accent-faint);
+    box-shadow: inset 0 1px rgba(255, 255, 255, 0.07);
 }
-#frameButtonDarwin_close { background-color: var(--li-accent) !important; }
-#frameButtonDarwin_minimize { background-color: var(--li-accent-dark) !important; }
-#frameButtonDarwin_restoredown { background-color: var(--li-accent-deep) !important; }
-
-/* Hover glows and accents on buttons and labels. */
-#welcomeButton:hover,
-#welcomeButton:focus,
-#loginButton:hover,
-#loginButton:focus,
-#loginCancelButton:hover #loginCancelIcon,
-#loginCancelButton:hover #loginCancelText,
-#loginCancelButton:focus #loginCancelIcon,
-#loginCancelButton:focus #loginCancelText,
-#newsButton:hover #newsButtonText,
-#newsButton:focus #newsButtonText,
-#launch_button:hover,
-#launch_button:focus,
-#server_selection_button:hover,
-#server_selection_button:focus,
-#settingsNavItem:hover,
-#settingsNavItem:focus,
-#settingsNavDone:hover,
-#settingsNavDone:focus,
-#settingsUpdateActionButton:hover,
-#settingsUpdateActionButton:focus,
-#overlayAcknowledge:hover,
-#overlayAcknowledge:focus,
-#newsErrorRetry:focus,
-#newsErrorRetry:hover,
-.settingsAddAuthAccount:hover,
-.settingsAddAuthAccount:focus {
-    text-shadow: 0px 0px 20px var(--li-accent) !important;
+.ui-primary,
+#settingsContainer #settingsNavDone,
+#overlayContainer :is(#overlayAcknowledge, #serverSelectConfirm) {
+    border-color: var(--li-accent-border);
+    background: var(--li-primary);
 }
-
-/* Login form. */
-.loginField {
-    border-color: var(--li-accent) !important;
+.ui-primary:hover:not(:disabled),
+#settingsContainer #settingsNavDone:hover:not(:disabled),
+#overlayContainer :is(#overlayAcknowledge, #serverSelectConfirm):hover:not(:disabled) {
+    border-color: var(--li-accent);
+    background-color: var(--li-accent-faint);
 }
-.loginField::-webkit-input-placeholder {
-    color: rgba(255, 244, 232, 0.75) !important;
+.ui-glass:disabled,
+#settingsContainer button:disabled,
+#overlayContainer button:disabled {
+    opacity: 0.50;
+    cursor: default;
 }
-.loginErrorSpan {
-    color: var(--li-accent) !important;
+#main :is(button, a, input, select, [tabindex]):focus-visible,
+#overlayContainer :is(button, a, input, [tabindex]):focus-visible {
+    outline: 2px solid var(--li-accent);
+    outline-offset: 2px;
 }
-#checkmarkContainer:hover input ~ *,
-#checkmarkContainer input:focus ~ * {
-    color: var(--li-accent);
+.ui-input,
+#settingsContainer :is(input[type="number"], input[type="text"]) {
+    box-sizing: border-box;
+    min-width: 0;
+    min-height: 40px;
+    padding: 8px 11px;
+    border: 1px solid var(--li-border);
+    border-radius: var(--li-control-radius);
+    background: rgba(18, 13, 10, 0.42);
+    color: var(--li-text);
+    font-size: 14px;
+}
+.ui-input[aria-invalid="true"],
+#settingsContainer :is(input[type="number"], input[type="text"])[error],
+.ui-input:focus,
+#settingsContainer :is(input[type="number"], input[type="text"]):focus {
     border-color: var(--li-accent);
 }
-#checkmarkContainer .loginCheckmark:after {
-    border-color: var(--li-accent);
+.ui-input:disabled,
+#settingsContainer :is(input[type="number"], input[type="text"]):disabled {
+    color: var(--li-muted);
 }
-#welcomeImageSeal,
-#loginImageSeal,
-#image_seal,
-#avatarContainer {
-    border-color: var(--li-accent) !important;
+.ui-spinner {
+    display: inline-block;
+    box-sizing: border-box;
+    width: 18px;
+    height: 18px;
+    flex: none;
+    border: 2px solid var(--li-border);
+    border-top-color: var(--li-accent);
+    border-radius: 50%;
+    animation: ui-spin 0.8s linear infinite;
 }
-#loginForm a {
-    color: var(--li-accent);
+@keyframes ui-spin {
+    to { transform: rotate(360deg); }
 }
 
-/* Settings: toggles, sliders, inputs, borders. */
-input:checked + .toggleSwitchSlider {
-    background-color: var(--li-accent) !important;
-    border: 1px solid var(--li-accent) !important;
-}
-.rangeSliderBar {
-    background: var(--li-accent) !important;
+input:checked + .toggleSwitchSlider,
+.rangeSliderBar,
+.settingsBaseMod[enabled] > .settingsModContent > .settingsModMainWrapper > .settingsModStatus {
+    background: var(--li-accent);
 }
 .rangeSliderTrack {
-    background: var(--li-accent-dark) !important;
+    background: var(--li-accent-dark);
 }
-#settingsContainer input[type=number]:focus,
-#settingsContainer input[type=text]:focus {
-    border-color: var(--li-accent);
-}
-#settingsContainer input[type=number][error] {
-    border-color: var(--li-accent-dark) !important;
-    background: var(--li-accent-faint) !important;
-    color: var(--li-accent) !important;
-}
-.settingsFieldContainer,
-#settingsGameResolutionContainer,
-#settingsMemoryContainer,
-.settingsFileSelContainer,
-.settingsTabHeader {
-    border-bottom-color: var(--li-accent-soft) !important;
-}
-.settingsSelectOptions div:hover,
-.settingsSelectOptions div[selected] {
-    background-color: var(--li-accent-soft) !important;
-}
-.settingsFileSelButton:hover,
-.settingsFileSelButton:focus,
-#settingsDropinFileSystemButton:hover,
-#settingsDropinFileSystemButton:focus,
-#settingsDropinFileSystemButton[drag],
-#settingsShaderpackButton:hover,
-#settingsShaderpackButton:focus,
-#settingsShaderpackButton[drag] {
-    text-shadow: 0px 0px 20px var(--li-accent);
-}
-
-/* Version badges (inline JS colours are overridden). */
 #settingsAboutCurrentVersionCheck,
-#settingsUpdateVersionCheck {
-    background: var(--li-accent) !important;
-    color: var(--li-text) !important;
+#settingsUpdateVersionCheck,
+.serverListingVersion {
+    background: var(--li-accent);
+    color: var(--li-bg);
 }
 #settingsAboutCurrentVersionTitle,
 #settingsUpdateVersionTitle {
-    color: var(--li-accent) !important;
-}
-
-/* Mods tab status indicators. */
-.settingsModStatus {
-    background-color: var(--li-accent-deep) !important;
-}
-.settingsBaseMod[enabled] > .settingsModContent > .settingsModMainWrapper > .settingsModStatus {
-    background-color: var(--li-accent) !important;
-}
-.settingsDropinRemoveButton {
-    color: var(--li-accent) !important;
-}
-.settingsDropinRemoveButton:hover,
-.settingsDropinRemoveButton:focus {
-    text-shadow: 0px 0px 20px var(--li-accent) !important;
-}
-
-/* Account actions. */
-.settingsAuthAccountLogOut {
-    border-color: var(--li-accent-dark) !important;
-    color: var(--li-accent) !important;
-}
-.settingsAuthAccountLogOut:hover,
-.settingsAuthAccountLogOut:focus {
-    box-shadow: 0px 0px 20px var(--li-accent);
-    background: var(--li-accent-soft) !important;
-}
-.settingsAuthAccountLogOut:active {
-    border-color: var(--li-accent-deep) !important;
-    color: var(--li-accent-deep) !important;
-}
-
-/* Server list badges and selection buttons. */
-.serverListingVersion {
-    background: var(--li-accent) !important;
-    color: #2a1405 !important;
-}
-.serverListing[selected] {
-    box-shadow: inset 0 0 0 1px var(--li-accent);
-}
-#serverSelectConfirm,
-#accountSelectConfirm,
-#overlayAcknowledge {
-    border-color: var(--li-accent) !important;
-    color: var(--li-accent) !important;
-}
-
-/* Landing status indicator (the online indicator now reflects the game server). */
-#serverOnlineWrapper {
-    position: relative;
-    display: flex;
-    cursor: pointer;
-}
-#server_online_icon {
-    font-size: 30px;
-    color: var(--li-accent);
-    margin-left: 15px;
-    font-family: 'sans-serif';
-}
-#player_count {
-    color: var(--li-accent);
-    text-shadow: 0px 0px 20px var(--li-accent-soft);
-}
-#serverOnlineTooltip {
-    position: absolute;
-    visibility: hidden;
-    opacity: 0;
-    width: 170px;
-    min-height: 45px;
-    background-color: rgba(35, 17, 4, 0.92);
-    color: var(--li-text);
-    border: 1px solid var(--li-accent-soft);
-    border-radius: 4px;
-    padding: 5px 10px;
-    z-index: 1;
-    font-family: 'Avenir Medium';
-    font-size: 12px;
-    transition: visibility 0s linear 0.25s, opacity 0.25s ease;
-    bottom: calc(100% + 15px);
-    transform: translateX(-50%);
-    margin-left: 50%;
-    box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.8);
-    cursor: default;
-}
-#serverOnlineWrapper:hover #serverOnlineTooltip {
-    visibility: visible;
-    opacity: 1;
-    transition-delay: 0s;
-}
-#serverOnlineTooltipTitle {
-    width: 100%;
-    text-align: center;
-    margin-bottom: 5px;
-    letter-spacing: 1px;
     color: var(--li-accent);
 }
-#server_status_wrapper {
-    display: inline-flex;
-    width: 110px;
-}
-
-/* Progress, news and miscellaneous accents. */
 #launch_progress[value]::-webkit-progress-value {
-    background-color: var(--li-accent) !important;
+    background: var(--li-accent);
 }
-#image_seal_container[update]:before,
-#image_seal_container[update]:after {
-    box-shadow: 0 0 15px var(--li-accent) !important;
-}
-#newsButtonAlert {
-    background: var(--li-accent) !important;
-}
-#newsArticleAuthor {
-    background: var(--li-accent-dark) !important;
-}
-.settingsTab::-webkit-scrollbar-thumb,
-.settingsSelectOptions::-webkit-scrollbar-thumb,
-#newsArticleContentScrollable::-webkit-scrollbar-thumb,
-#serverSelectListScrollable::-webkit-scrollbar-thumb,
-#accountSelectListScrollable::-webkit-scrollbar-thumb {
-    box-shadow: inset 0 0 10px var(--li-accent) !important;
-}
-.mediaDivider {
-    background: var(--li-accent) !important;
+
+@media (prefers-reduced-motion: reduce) {
+    .ui-spinner {
+        animation: none;
+    }
+    .ui-glass,
+    #settingsContainer button,
+    #overlayContainer button {
+        transition: none;
+    }
 }

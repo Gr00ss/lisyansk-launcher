@@ -3,18 +3,11 @@
 [ejs.app]
 title = "Lisyansk Launcher"
 
-[ejs.landing]
-mediaGitHubURL = "https://github.com/Gr00ss/lisyansk-launcher"
-mediaXURL = "#"
-mediaInstagramURL = "#"
-mediaYouTubeURL = "#"
-mediaDiscordURL = "#"
-
 [ejs.settings]
 sourceGithubLink = "https://github.com/Gr00ss/lisyansk-launcher"
 supportLink = "https://github.com/Gr00ss/lisyansk-launcher/issues"
 
 [ejs.welcome]
-welcomeHeader = "WELCOME TO LISYANSK"
-welcomeDescription = "A private Minecraft world with its own rules and its own community. The launcher delivers the complete, identical client image and connects you straight to the server."
-welcomeDescCTA = "Sign in with your Lisyansk account to begin."
+welcomeHeader = "Добро пожаловать в Лисянск"
+welcomeDescription = "Мы всегда рады видеть вас в своих рядах"
+welcomeDescCTA = "Чтобы продолжить, авторизуйтесь в ваш аккаунт"

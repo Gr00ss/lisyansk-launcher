@@ -1,31 +1,26 @@
 <div id="settingsContainer" style="display: none;">
-    <div id="settingsContainerLeft">
+    <aside id="settingsContainerLeft" class="ui-panel">
         <div id="settingsNavContainer">
             <div id="settingsNavHeader">
-                <span id="settingsNavHeaderText"><%- lang('settings.navHeaderText') %></span>
+                <img src="assets/images/SealCircle.png" alt="">
+                <h1 id="settingsNavHeaderText"><%= lang('settings.navHeaderText') %></h1>
             </div>
-            <div id="settingsNavItemsContainer">
-                <div id="settingsNavItemsContent">
-                    <button class="settingsNavItem" rSc="settingsTabAccount" id="settingsNavAccount" selected><%- lang('settings.navAccount') %></button>
-                    <button class="settingsNavItem" rSc="settingsTabMinecraft"><%- lang('settings.navMinecraft') %></button>
-                    <button class="settingsNavItem" rSc="settingsTabMods"><%- lang('settings.navMods') %></button>
-                    <button class="settingsNavItem" rSc="settingsTabJava"><%- lang('settings.navJava') %></button>
-                    <button class="settingsNavItem" rSc="settingsTabLauncher"><%- lang('settings.navLauncher') %></button>
-                    <div class="settingsNavSpacer"></div>
-                    <button class="settingsNavItem" rSc="settingsTabAbout"><%- lang('settings.navAbout') %></button>
-                    <button class="settingsNavItem" rSc="settingsTabUpdate" id="settingsNavUpdate"><%- lang('settings.navUpdates') %></button>
-                    <div id="settingsNavContentBottom">
-                        <div class="settingsNavDivider"></div>
-                        <button id="settingsNavDone"><%- lang('settings.navDone') %></button>
-                    </div>
-                </div>
-            </div>
+            <nav id="settingsNavItemsContent" aria-labelledby="settingsNavHeaderText">
+                <button class="settingsNavItem" rSc="settingsTabAccount" id="settingsNavAccount" aria-current="true" selected><%= lang('settings.navAccount') %></button>
+                <button class="settingsNavItem" rSc="settingsTabMinecraft"><%= lang('settings.navMinecraft') %></button>
+                <button class="settingsNavItem" rSc="settingsTabMods"><%= lang('settings.navMods') %></button>
+                <button class="settingsNavItem" rSc="settingsTabJava"><%= lang('settings.navJava') %></button>
+                <button class="settingsNavItem" rSc="settingsTabLauncher"><%= lang('settings.navLauncher') %></button>
+                <button class="settingsNavItem" rSc="settingsTabUpdate" id="settingsNavUpdate"><%= lang('settings.navUpdates') %></button>
+                <button class="settingsNavItem" rSc="settingsTabAbout"><%= lang('settings.navAbout') %></button>
+            </nav>
+            <button type="button" class="ui-glass ui-primary" id="settingsNavDone"><%= lang('settings.navDone') %></button>
         </div>
-    </div>
-    <div id="settingsContainerRight">
+    </aside>
+    <div id="settingsContainerRight" class="ui-panel">
         <div id="settingsTabAccount" class="settingsTab">
             <div class="settingsTabHeader">
-                <span class="settingsTabHeaderText"><%- lang('settings.tabAccountHeaderText') %></span>
+                <h2 class="settingsTabHeaderText"><%- lang('settings.tabAccountHeaderText') %></h2>
                 <span class="settingsTabHeaderDesc"><%- lang('settings.tabAccountHeaderDesc') %></span>
             </div>
             <div class="settingsAuthAccountTypeContainer">
@@ -33,48 +28,62 @@
                     <div class="settingsAuthAccountTypeHeaderLeft">
                         <span><%- lang('settings.lisyanskAccount') %></span>
                     </div>
-                    <div class="settingsAuthAccountTypeHeaderRight">
-                        <button class="settingsAddAuthAccount" id="settingsAddLisyanskAccount"><%- lang('settings.addLisyanskAccount') %></button>
-                    </div>
                 </div>
 
-                <div class="settingsCurrentAccounts" id="settingsCurrentLisyanskAccounts">
-                    <!-- Lisyansk (minecrauth) accounts populated here. -->
+                <div class="settingsAuthAccount" id="settingsLisyanskAccount" hidden>
+                    <div class="settingsAuthAccountLeft">
+                        <img class="settingsAuthAccountImage" id="settingsLisyanskAccountImage" alt="">
+                    </div>
+                    <div class="settingsAuthAccountRight">
+                        <div class="settingsAuthAccountDetails">
+                            <div class="settingsAuthAccountDetailPane">
+                                <span class="settingsAuthAccountDetailTitle"><%= lang('settings.authAccountUsername') %></span>
+                                <span class="settingsAuthAccountDetailValue" id="settingsLisyanskAccountName"></span>
+                            </div>
+                            <div class="settingsAuthAccountDetailPane">
+                                <span class="settingsAuthAccountDetailTitle">UUID</span>
+                                <span class="settingsAuthAccountDetailValue" id="settingsLisyanskAccountId"></span>
+                            </div>
+                        </div>
+                        <div class="settingsAuthAccountActions">
+                            <button type="button" class="settingsAuthAccountLogOut" id="settingsLisyanskLogOut"><%= lang('settings.authAccountLogOut') %></button>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
         <div id="settingsTabMinecraft" class="settingsTab" style="display: none;">
             <div class="settingsTabHeader">
-                <span class="settingsTabHeaderText"><%- lang('settings.minecraftTabHeaderText') %></span>
+                <h2 class="settingsTabHeaderText"><%- lang('settings.minecraftTabHeaderText') %></h2>
                 <span class="settingsTabHeaderDesc"><%- lang('settings.minecraftTabHeaderDesc') %></span>
             </div>
             <div id="settingsGameResolutionContainer">
                 <span class="settingsFieldTitle"><%- lang('settings.gameResolutionTitle') %></span>
                 <div id="settingsGameResolutionContent">
-                    <input type="number" id="settingsGameWidth" min="0" cValue="GameWidth">
+                    <input type="number" id="settingsGameWidth" min="0" cValue="GameWidth" aria-label="<%= lang('settings.gameWidthLabel') %>">
                     <div id="settingsGameResolutionCross">&#10006;</div>
-                    <input type="number" id="settingsGameHeight" min="0" cValue="GameHeight">
+                    <input type="number" id="settingsGameHeight" min="0" cValue="GameHeight" aria-label="<%= lang('settings.gameHeightLabel') %>">
                 </div>
             </div>
             <div class="settingsFieldContainer">
                 <div class="settingsFieldLeft">
-                    <span class="settingsFieldTitle"><%- lang('settings.launchFullscreenTitle') %></span>
+                    <span class="settingsFieldTitle" id="settingsFullscreenLabel"><%- lang('settings.launchFullscreenTitle') %></span>
                 </div>
                 <div class="settingsFieldRight">
                     <label class="toggleSwitch">
-                        <input type="checkbox" cValue="Fullscreen">
+                        <input type="checkbox" cValue="Fullscreen" aria-labelledby="settingsFullscreenLabel">
                         <span class="toggleSwitchSlider"></span>
                     </label>
                 </div>
             </div>
             <div class="settingsFieldContainer">
                 <div class="settingsFieldLeft">
-                    <span class="settingsFieldTitle"><%- lang('settings.launchDetachedTitle') %></span>
+                    <span class="settingsFieldTitle" id="settingsLaunchDetachedLabel"><%- lang('settings.launchDetachedTitle') %></span>
                     <span class="settingsFieldDesc"><%- lang('settings.launchDetachedDesc') %></span>
                 </div>
                 <div class="settingsFieldRight">
                     <label class="toggleSwitch">
-                        <input type="checkbox" cValue="LaunchDetached">
+                        <input type="checkbox" cValue="LaunchDetached" aria-labelledby="settingsLaunchDetachedLabel">
                         <span class="toggleSwitchSlider"></span>
                     </label>
                 </div>
@@ -82,7 +91,7 @@
         </div>
         <div id="settingsTabMods" class="settingsTab" style="display: none;">
             <div class="settingsTabHeader">
-                <span class="settingsTabHeaderText"><%- lang('settings.tabModsHeaderText') %></span>
+                <h2 class="settingsTabHeaderText"><%- lang('settings.tabModsHeaderText') %></h2>
                 <span class="settingsTabHeaderDesc"><%- lang('settings.tabModsHeaderDesc') %></span>
             </div>
             <div class="settingsSelServContainer">
@@ -110,29 +119,16 @@
                 </div>
                 <div id="settingsDropinModsContainer">
                     <div class="settingsModsHeader"><%- lang('settings.dropinMods') %></div>
-                    <button id="settingsDropinFileSystemButton"><%- lang('settings.addMods') %> <span id="settingsDropinRefreshNote"><%- lang('settings.dropinRefreshNote') %></span></button>
+                    <button id="settingsDropinFileSystemButton"><%= lang('settings.openModsFolder') %></button>
                     <div id="settingsDropinModsContent">
                         
-                    </div>
-                </div>
-                <div id="settingsShadersContainer">
-                    <div class="settingsModsHeader"><%- lang('settings.shaderpacks') %></div>
-                    <div id="settingsShaderpackDesc"><%- lang('settings.shaderpackDesc') %></div>
-                    <div id="settingsShaderpackWrapper">
-                        <button id="settingsShaderpackButton"> + </button>
-                        <div class="settingsSelectContainer">
-                            <div class="settingsSelectSelected" id="settingsShadersSelected"><%- lang('settings.selectShaderpack') %></div>
-                            <div class="settingsSelectOptions" id="settingsShadersOptions" hidden>
-
-                            </div>
-                        </div>
                     </div>
                 </div>
             </div>
         </div>
         <div id="settingsTabJava" class="settingsTab" style="display: none;">
             <div class="settingsTabHeader">
-                <span class="settingsTabHeaderText"><%- lang('settings.tabJavaHeaderText') %></span>
+                <h2 class="settingsTabHeaderText"><%- lang('settings.tabJavaHeaderText') %></h2>
                 <span class="settingsTabHeaderDesc"><%- lang('settings.tabJavaHeaderDesc') %></span>
             </div>
             <div class="settingsSelServContainer">
@@ -208,7 +204,7 @@
                         <button class="settingsFileSelButton" id="settingsJavaExecSel" dialogTitle="<%- lang('settings.javaExecSelDialogTitle') %>" dialogDirectory="false"><%- lang('settings.javaExecSelButtonText') %></button>
                     </div>
                 </div>
-                <div class="settingsFileSelDesc"><%- lang('settings.javaExecDesc') %> <strong id="settingsJavaReqDesc"><!-- Requires Java 8 x64. --></strong><br><%- lang('settings.javaPathDesc', {'pathSuffix': `bin${process.platform === 'win32' ? '\\javaw.exe' : '/java'}`}) %></div>
+                <div class="settingsFileSelDesc"><%- lang('settings.javaPathDesc', {'pathSuffix': `bin${process.platform === 'win32' ? '\\javaw.exe' : '/java'}`}) %></div>
             </div>
             <div id="settingsJVMOptsContainer">
                 <div id="settingsJVMOptsTitle"><%- lang('settings.jvmOptsTitle') %></div>
@@ -229,25 +225,12 @@
                     </div>
                     <input id="settingsJVMOptsVal" cValue="JVMOptions" serverDependent type="text">
                 </div>
-                <div id="settingsJVMOptsDesc"><%- lang('settings.jvmOptsDesc') %><br><a href="#" id="settingsJvmOptsLink"><!-- Available Options --></a></div>
             </div>
         </div>
         <div id="settingsTabLauncher" class="settingsTab" style="display: none;">
             <div class="settingsTabHeader">
-                <span class="settingsTabHeaderText"><%- lang('settings.launcherTabHeaderText') %></span>
+                <h2 class="settingsTabHeaderText"><%- lang('settings.launcherTabHeaderText') %></h2>
                 <span class="settingsTabHeaderDesc"><%- lang('settings.launcherTabHeaderDesc') %></span>
-            </div>
-            <div class="settingsFieldContainer">
-                <div class="settingsFieldLeft">
-                    <span class="settingsFieldTitle"><%- lang('settings.allowPrereleaseTitle') %></span>
-                    <span class="settingsFieldDesc"><%- lang('settings.allowPrereleaseDesc') %></span>
-                </div>
-                <div class="settingsFieldRight">
-                    <label class="toggleSwitch">
-                        <input type="checkbox" cValue="AllowPrerelease">
-                        <span class="toggleSwitchSlider"></span>
-                    </label>
-                </div>
             </div>
             <div class="settingsFileSelContainer">
                 <div class="settingsFileSelContent">
@@ -271,7 +254,7 @@
         </div>
         <div id="settingsTabAbout" class="settingsTab" style="display: none;">
             <div class="settingsTabHeader">
-                <span class="settingsTabHeaderText"><%- lang('settings.aboutTabHeaderText') %></span>
+                <h2 class="settingsTabHeaderText"><%- lang('settings.aboutTabHeaderText') %></h2>
                 <span class="settingsTabHeaderDesc"><%- lang('settings.aboutTabHeaderDesc') %></span>
             </div>
             <div id="settingsAboutCurrentContainer">
@@ -286,7 +269,7 @@
                             <span id="settingsAboutCurrentVersionTitle"><%- lang('settings.stableRelease') %></span>
                             <div id="settingsAboutCurrentVersionLine">
                                 <span id="settingsAboutCurrentVersionText"><%- lang('settings.versionText') %></span>
-                                <span id="settingsAboutCurrentVersionValue">0.0.1-alpha.18</span>
+                                <span id="settingsAboutCurrentVersionValue"></span>
                             </div>
                         </div>
                     </div>
@@ -314,7 +297,7 @@
         </div>
         <div id="settingsTabUpdate" class="settingsTab" style="display: none;">
             <div class="settingsTabHeader">
-                <span class="settingsTabHeaderText"><%- lang('settings.launcherUpdatesHeaderText') %></span>
+                <h2 class="settingsTabHeaderText"><%- lang('settings.launcherUpdatesHeaderText') %></h2>
                 <span class="settingsTabHeaderDesc"><%- lang('settings.launcherUpdatesHeaderDesc') %></span>
             </div>
             <div id="settingsUpdateStatusContainer">
@@ -328,7 +311,7 @@
                             <span id="settingsUpdateVersionTitle"><%- lang('settings.stableRelease') %></span>
                             <div id="settingsUpdateVersionLine">
                                 <span id="settingsUpdateVersionText"><%- lang('settings.versionText') %> </span>
-                                <span id="settingsUpdateVersionValue">0.0.1-alpha.18</span>
+                                <span id="settingsUpdateVersionValue"></span>
                             </div>
                         </div>
                     </div>
