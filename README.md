@@ -153,7 +153,7 @@ test -f releases/mc-1.21.1-r4/manifest.json &&
 
 ## Сборка и выпуск лаунчера
 
-Для сборки Windows x64 на Windows выполни команды в корне репозитория. Готовый NSIS-установщик появится в `dist/`.
+Для локальной сборки Windows x64 на Windows выполни команды в корне репозитория. В `dist/` появятся NSIS-установщик и переносимый EXE.
 
 ```bash
 npm ci
@@ -169,7 +169,15 @@ npm run dist:win -- --publish never
 npx electron-builder --win --dir --publish never "--config.win.signAndEditExecutable=false"
 ```
 
-GitHub Actions проверяет проект при пуше и pull request, а при пуше тега вида `v1.0.1` собирает установщики на Windows, macOS и Linux и загружает их в GitHub Releases. Перед созданием тега обнови версию лаунчера в `package.json` и `package-lock.json`. Чтобы обновление увидели установленные клиенты, проверь статус релиза и опубликуй его, если он остался черновиком. [Workflow выпуска](.github/workflows/build.yml)
+После пуша в `main` GitHub Actions проверяет проект, определяет следующую версию, собирает Windows x64 и публикует релиз с тегом `v<версия>`. Первый выпуск использует версию из `package.json`, если она ещё свободна. Следующие увеличивают patch относительно существующих релизов и тегов. Если в `package.json` задана версия выше, workflow возьмёт её. Версия подставляется в сборку на runner, поэтому не требуется создавать тег или коммитить новый номер для каждого выпуска. Pull request запускает только проверки. [Workflow выпуска](.github/workflows/build.yml)
+
+В [последнем релизе](https://github.com/Gr00ss/lisyansk-launcher/releases/latest) доступны:
+
+- `Lisyansk-Launcher-setup-<версия>.exe` — установщик Windows x64.
+- `Lisyansk-Launcher-portable-<версия>.zip` — архив с переносимым EXE. Распакуй архив и запусти EXE. Портативная версия работает без установки, а новая версия скачивается со страницы релизов. Игра и настройки по умолчанию хранятся в тех же каталогах AppData, что и у установленной версии.
+- `latest.yml` и `*.exe.blockmap` — служебные файлы автообновления установленной версии.
+
+GitHub Actions публикует релиз после проверки наличия всех четырёх файлов. Workflow использует встроенный токен GitHub с правом `contents: write`.
 
 ## Структура репозитория
 

@@ -1102,6 +1102,16 @@ function settingsUpdateButtonStatus(text, disabled = false, handler = null){
  * @param {Object} data The update data.
  */
 function populateSettingsUpdateInformation(data){
+    if(process.env.PORTABLE_EXECUTABLE_FILE){
+        settingsUpdateTitle.textContent = Lang.queryJS('settings.updates.portableTitle')
+        settingsUpdateChangelogCont.style.display = 'none'
+        populateVersionInformation(launcherVersion, settingsUpdateVersionValue, settingsUpdateVersionTitle, settingsUpdateVersionCheck)
+        settingsUpdateButtonStatus(Lang.queryJS('settings.updates.portableDownloadButton'), false, () => {
+            shell.openExternal(`https://github.com/${SettingsConfig.GITHUB_REPO}/releases/latest`)
+        })
+        return
+    }
+
     if(data != null){
         settingsUpdateTitle.innerHTML = isPrerelease(data.version) ? Lang.queryJS('settings.updates.newPreReleaseTitle') : Lang.queryJS('settings.updates.newReleaseTitle')
         settingsUpdateChangelogCont.style.display = null

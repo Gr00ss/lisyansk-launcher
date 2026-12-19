@@ -10,6 +10,7 @@ const path                              = require('path')
 const { pathToFileURL }                 = require('url')
 const { SHELL_OPCODE }                  = require('./app/assets/js/ipcconstants')
 const LangLoader                        = require('./app/assets/js/langloader')
+const isPortable                        = process.platform === 'win32' && Boolean(process.env.PORTABLE_EXECUTABLE_FILE)
 
 // Setup Lang
 LangLoader.setupLanguage()
@@ -48,6 +49,7 @@ function initAutoUpdater(event) {
 
 // Open channel to listen for update actions.
 ipcMain.on('autoUpdateAction', (event, arg) => {
+    if(isPortable) return
     switch(arg){
         case 'initAutoUpdater':
             console.log('Initializing auto updater.')
@@ -212,7 +214,7 @@ function getPlatformIcon(filename){
 
 // Production builds check GitHub Releases shortly after start in addition to
 // the periodic check started by the renderer UI.
-if(!isDev){
+if(!isDev && !isPortable){
     app.on('ready', () => {
         setTimeout(() => {
             autoUpdater.checkForUpdates().catch(err => {

@@ -244,6 +244,8 @@ stableReleaseTitle = "Stable Release"
 releaseNotesFailed = "Failed to load release notes."
 
 [js.settings.updates]
+portableTitle = "Портативная версия"
+portableDownloadButton = "Скачать свежую версию"
 newReleaseTitle = "New Release Available"
 newPreReleaseTitle = "New Pre-release Available"
 downloadingButton = "Downloading.."

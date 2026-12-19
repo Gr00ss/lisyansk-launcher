@@ -66,7 +66,7 @@ function resolveDistroServer(data, serverId = ConfigManager.getSelectedServer())
 
 async function showMainUI(data){
 
-    if(!isDev){
+    if(!isDev && !process.env.PORTABLE_EXECUTABLE_FILE){
         loggerAutoUpdater.info('Initializing..')
         ipcRenderer.send('autoUpdateAction', 'initAutoUpdater')
     }
