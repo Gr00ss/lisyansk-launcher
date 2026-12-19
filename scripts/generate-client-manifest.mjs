@@ -7,54 +7,34 @@
  * Env:
  *   CLIENT_BASE_URL — URL of the directory that holds the versioned files.
  *
- * The resulting manifest.json goes to <CLIENT_BASE_URL>/../manifest.json,
- * i.e. the URL configured as Config.CLIENT_MANIFEST_URL.
+ * The CLI writes client-manifest.generated.json. The launcher reads the
+ * published manifest at the URL configured as Config.CLIENT_MANIFEST_URL.
  */
 import crypto from 'node:crypto'
+import { createReadStream } from 'node:fs'
 import fs from 'node:fs/promises'
 import path from 'node:path'
-
-const root = path.resolve('client')
-const versionFile = path.join(root, 'client-version.json')
-let version = process.argv[2]
-if (!version) {
-    try {
-        version = JSON.parse(await fs.readFile(versionFile, 'utf8')).version
-    } catch {
-        version = '1.0.0'
-    }
-}
-
-const baseUrl = process.env.CLIENT_BASE_URL || `https://lisyansk.xyz/client/${version}/`
-const files = []
+import { pathToFileURL } from 'node:url'
 
 async function sha256(file) {
     const hash = crypto.createHash('sha256')
-    const input = await fs.open(file, 'r')
-    try {
-        const buffer = Buffer.allocUnsafe(1024 * 1024)
-        let bytes
-        while ((bytes = await input.read(buffer, 0, buffer.length, null)) > 0) {
-            hash.update(buffer.subarray(0, bytes))
-        }
-    } finally {
-        await input.close()
-    }
+    for await (const chunk of createReadStream(file)) hash.update(chunk)
     return hash.digest('hex')
 }
 
-async function walk(dir, prefix) {
+async function walk(dir, prefix, files) {
     let entries
     try {
         entries = await fs.readdir(dir, { withFileTypes: true })
-    } catch {
-        return
+    } catch (error) {
+        if (error.code === 'ENOENT' && prefix === 'common/') return
+        throw error
     }
     for (const entry of entries.sort((a, b) => a.name.localeCompare(b.name))) {
         const full = path.join(dir, entry.name)
         const rel = `${prefix}${entry.name}`
         if (entry.isDirectory()) {
-            await walk(full, `${rel}/`)
+            await walk(full, `${rel}/`, files)
         } else if (entry.isFile()) {
             const stat = await fs.stat(full)
             files.push({ path: rel, sha256: await sha256(full), size: stat.size })
@@ -62,20 +42,31 @@ async function walk(dir, prefix) {
     }
 }
 
-await walk(path.join(root, 'common'), 'common/')
-const distro = path.join(root, 'distribution.json')
-try {
-    await fs.access(distro)
-    const stat = await fs.stat(distro)
-    files.push({ path: 'distribution.json', sha256: await sha256(distro), size: stat.size })
-} catch { /* no index yet */ }
-
-const manifest = {
-    version,
-    baseUrl,
-    files,
-    delete: []
+export async function generateClientManifest(root, version, baseUrl) {
+    const files = []
+    await walk(path.join(root, 'common'), 'common/', files)
+    const distro = path.join(root, 'distribution.json')
+    try {
+        const stat = await fs.stat(distro)
+        files.push({ path: 'distribution.json', sha256: await sha256(distro), size: stat.size })
+    } catch (error) {
+        if (error.code !== 'ENOENT') throw error
+    }
+    return { version, baseUrl, files, delete: [] }
 }
 
-await fs.writeFile('client-manifest.generated.json', `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
-console.log(`Generated client-manifest.generated.json: ${files.length} files, version ${version}, baseUrl ${baseUrl}`)
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+    const root = path.resolve('client')
+    let version = process.argv[2]
+    if (!version) {
+        try {
+            version = JSON.parse(await fs.readFile(path.join(root, 'client-version.json'), 'utf8')).version
+        } catch {
+            version = '1.0.0'
+        }
+    }
+    const baseUrl = process.env.CLIENT_BASE_URL || `https://packs.lisyansk.xyz/client/releases/${version}/`
+    const manifest = await generateClientManifest(root, version, baseUrl)
+    await fs.writeFile('client-manifest.generated.json', JSON.stringify(manifest, null, 2) + '\n')
+    console.log(`Generated client-manifest.generated.json: ${manifest.files.length} files, version ${version}, baseUrl ${baseUrl}`)
+}

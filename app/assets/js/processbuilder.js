@@ -9,7 +9,6 @@ const os                    = require('os')
 const path                  = require('path')
 
 const ConfigManager            = require('./configmanager')
-const Config                   = require('./lisyanskconfig')
 const AuthlibInjector          = require('./authlibinjector')
 
 const logger = LoggerUtil.getLogger('ProcessBuilder')
@@ -50,6 +49,10 @@ class ProcessBuilder {
      */
     build(){
         fs.ensureDirSync(this.gameDir)
+        const instanceDefaults = path.join(this.commonDir, 'instance-defaults')
+        if(fs.existsSync(instanceDefaults)){
+            fs.copySync(instanceDefaults, this.gameDir, { overwrite: false })
+        }
         const tempNativePath = path.join(os.tmpdir(), ConfigManager.getTempNativeFolder(), crypto.pseudoRandomBytes(16).toString('hex'))
         process.throwDeprecation = true
         this.setupLiteLoader()
@@ -319,7 +322,7 @@ class ProcessBuilder {
                 `@${this.forgeModListFile}`
             ] : [
                 '--fml.mavenRoots',
-                path.join('..', '..', 'common', 'modstore'),
+                path.join(this.commonDir, 'modstore'),
                 '--fml.modLists',
                 this.forgeModListFile
             ]
@@ -330,23 +333,16 @@ class ProcessBuilder {
     }
 
     _processAutoConnectArg(args){
-        // Always connect to the Lisyansk server when the game starts.
-        // This is not user configurable: a single server is the product.
-        const address = Config.getServerAddress(ConfigManager.getSelectedServer())
-        const hostname = address ? address.hostname : (this.server.hostname || this.server.rawServer.address)
-        const port = address ? address.port : (this.server.port || 25565)
+        const { hostname, port, rawServer } = this.server
         if(!hostname){
             logger.warn('Server address is missing from the distribution index; cannot auto-connect.')
             return
         }
-        if(mcVersionAtLeast('1.20', this.server.rawServer.minecraftVersion)){
-            args.push('--quickPlayMultiplayer')
-            args.push(`${hostname}:${port}`)
+        if(mcVersionAtLeast('1.20', rawServer.minecraftVersion)){
+            args.push('--quickPlayPath', 'quickPlay/log.json')
+            args.push('--quickPlayMultiplayer', rawServer.address)
         } else {
-            args.push('--server')
-            args.push(hostname)
-            args.push('--port')
-            args.push(String(port))
+            args.push('--server', hostname, '--port', String(port))
         }
     }
 
@@ -418,7 +414,17 @@ class ProcessBuilder {
         const argDiscovery = /\${*(.*)}/
 
         // JVM Arguments First
-        let args = this.vanillaManifest.arguments.jvm
+        let args = [...this.vanillaManifest.arguments.jvm]
+
+        if(this.modManifest.arguments?.game?.includes('--fml.neoForgeVersion')){
+            const classpathIndex = args.indexOf('${classpath}')
+            if(classpathIndex < 1 || !['-cp', '-classpath', '--class-path'].includes(args[classpathIndex - 1])){
+                throw new Error('The Minecraft version has no usable classpath argument for NeoForge.')
+            }
+            const legacyClasspath = path.join(tempNativePath, 'legacy-classpath.txt')
+            fs.writeFileSync(legacyClasspath, this.classpathArg(mods, tempNativePath).join('\n'), 'utf8')
+            args.splice(classpathIndex - 1, 2, `-DlegacyClassPath.file=${legacyClasspath}`)
+        }
 
         // Debug securejarhandler
         // args.push('-Dbsl.debug=true')
@@ -525,6 +531,10 @@ class ProcessBuilder {
                             break
                         case 'auth_access_token':
                             val = this.authUser.accessToken
+                            break
+                        case 'clientid':
+                        case 'auth_xuid':
+                            val = ''
                             break
                         case 'user_type':
                             // minecrauth uses the Yggdrasil session format.
@@ -859,7 +869,9 @@ class ProcessBuilder {
         for(let mdl of mdls){
             const type = mdl.rawModule.type
             if(type === Type.ForgeHosted || type === Type.Fabric || type === Type.Library){
-                libs[mdl.getVersionlessMavenIdentifier()] = mdl.getPath()
+                if(mdl.rawModule.classpath !== false){
+                    libs[mdl.getVersionlessMavenIdentifier()] = mdl.getPath()
+                }
                 if(mdl.subModules.length > 0){
                     const res = this._resolveModuleLibraries(mdl)
                     libs = {...libs, ...res}

@@ -33,7 +33,6 @@ export default defineConfig(
           requireLast: false
         }
       }],
-      '@stylistic/linebreak-style': ['error', 'windows'],
       'no-var': ['error'],
       'no-control-regex': 'off',
       'no-unused-vars': ['error', {

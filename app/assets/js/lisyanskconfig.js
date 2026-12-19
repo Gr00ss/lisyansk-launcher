@@ -1,13 +1,14 @@
 /**
  * Central configuration for the Lisyansk Launcher.
  *
- * Everything that points at project infrastructure lives here so it can be
- * changed in one place. See docs/DEPLOYMENT.md.
+ * Project infrastructure endpoints and their configuration live here.
  */
 const path = require('path')
 const isDev = require('./isdev')
 
 exports.APP_NAME = 'Lisyansk Launcher'
+exports.DISCORD_APPLICATION_ID = process.env.LISYANSK_DISCORD_APPLICATION_ID
+exports.DISCORD_LOGO_KEY = 'lisyansk'
 
 /* ------------------------------------------------------------------ Server */
 
@@ -70,7 +71,7 @@ exports.GITHUB_REPO = 'Gr00ss/lisyansk-launcher'
  * The client build is hosted on the project's own server. Files are listed in
  * a delta manifest: the launcher downloads only entries whose hash changed.
  */
-exports.CLIENT_BASE_URL = 'https://lisyansk.xyz/client'
+exports.CLIENT_BASE_URL = 'https://packs.lisyansk.xyz/client'
 
 exports.CLIENT_MANIFEST_URL = `${exports.CLIENT_BASE_URL}/manifest.json`
 exports.DISTRO_URL = `${exports.CLIENT_BASE_URL}/distribution.json`

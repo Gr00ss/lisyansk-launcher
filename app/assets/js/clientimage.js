@@ -9,9 +9,9 @@
  * Manifest format (served at Config.CLIENT_MANIFEST_URL):
  * {
  *   "version": "1.0.0",
- *   "baseUrl": "https://lisyansk.xyz/client/1.0.0/",
+ *   "baseUrl": "https://packs.lisyansk.xyz/client/releases/mc-1.21.1-r1/",
  *   "files": [
- *     { "path": "common/versions/1.20.1/1.20.1.jar", "sha256": "...", "size": 123 }
+ *     { "path": "common/versions/1.21.1/1.21.1.jar", "sha256": "...", "size": 123 }
  *   ],
  *   "delete": ["common/versions/old/old.jar"]
  * }

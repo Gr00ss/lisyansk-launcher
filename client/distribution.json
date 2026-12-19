@@ -1,5 +1,8 @@
 {
   "version": "1.0.0",
+  "discord": {
+    "clientId": "1583670865588129918"
+  },
   "servers": [
     {
       "id": "lisyansk-main",

@@ -109,8 +109,10 @@ continueButton = "Continue"
 
 
 [js.discord]
-waiting = "Waiting for Client.."
-state = "Server: {shortId}"
+playing = "Играет на сервере {server}"
+online = "Игроков онлайн • {online}"
+onlineWithCapacity = "Игроков онлайн • {online}/{max}"
+onlineUnavailable = "Онлайн уточняется"
 
 [js.login]
 login = "Sign in"
@@ -200,11 +202,6 @@ checkConsoleForDetails = "Please check the console (CTRL + Shift + i) for more d
 
 [js.landing.news]
 checking = "Checking for News"
-
-[js.landing.discord]
-loading = "Loading game.."
-joining = "Joining Lisyansk!"
-joined = "Exploring Lisyansk!"
 
 [js.overlay]
 dismiss = "Dismiss"

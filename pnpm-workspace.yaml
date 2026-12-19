@@ -1,4 +1,0 @@
-allowBuilds:
-  electron: true
-  electron-winstaller: true
-# pnpm 10+ requires build scripts to be explicitly allowed.

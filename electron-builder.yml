@@ -15,16 +15,21 @@ asar: true
 compression: 'maximum'
 
 files:
-  - '!{dist,.gitignore,.vscode,docs,dev-app-update.yml,.nvmrc,eslint.config.mjs}'
+  - 'app/**/*'
+  - 'index.js'
+  - 'package.json'
 
 extraResources:
   - 'libraries'
-  # Полный клиентский образ (common/, instances/, distribution.json) пакуется
-  # в установщик. См. docs/DEPLOYMENT.md.
+  # Include the seed indexes and any locally supplied client resources.
   - from: 'client'
     to: 'client'
     filter:
-      - '**/*'
+      - 'client-version.json'
+      - 'distribution.json'
+      - 'manifest.json'
+      - 'authlib-injector.jar'
+      - 'common/**/*'
 
 # Windows Configuration
 win:
@@ -55,7 +60,7 @@ linux:
   maintainer: 'Lisyansk'
   vendor: 'Lisyansk'
   synopsis: 'Minecraft Launcher'
-  description: 'Official launcher for the Lisyansk Minecraft server. Ships a complete, uniform client image.'
+  description: 'Official Minecraft launcher for Lisyansk and LisyanskTEST.'
   category: 'Game'
 
 
