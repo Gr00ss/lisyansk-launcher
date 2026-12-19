@@ -175,7 +175,7 @@ javaInstalled = "Java Installed!"
 [js.landing.clientImage]
 checking = "Checking client files.."
 seeding = "Installing the bundled client build.."
-downloadingFile = "Downloading {file}.."
+syncingFiles = "Синхронизация файлов клиента — {done}/{total}"
 failureTitle = "Client Sync Error"
 failureText = "The Minecraft client build could not be synchronised. Please see the console for details."
 syncFailed = "Synchronisation with the client server failed."

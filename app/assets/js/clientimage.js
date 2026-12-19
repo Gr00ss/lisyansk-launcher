@@ -19,8 +19,9 @@
 const crypto        = require('crypto')
 const fs            = require('fs-extra')
 const got           = require('got')
-const os            = require('os')
 const path          = require('path')
+const { Transform } = require('stream')
+const { pipeline }  = require('stream/promises')
 const { LoggerUtil } = require('helios-core')
 
 const ConfigManager = require('./configmanager')
@@ -29,7 +30,7 @@ const Lang          = require('./langloader')
 
 const log = LoggerUtil.getLogger('ClientImage')
 const STATE_FILE = 'client-state.json'
-const TMP_NAME = 'lisyansk-client-sync'
+const PARALLEL_DOWNLOADS = 12
 const MANAGED = ['common/', 'distribution.json']
 
 function dataDirectory() {
@@ -62,9 +63,13 @@ async function readState() {
 async function writeState(state) {
     await fs.ensureDir(dataDirectory())
     const p = statePath()
-    const tmp = `${p}.tmp`
-    await fs.writeJson(tmp, state, { spaces: 2 })
-    await fs.move(tmp, p, { overwrite: true })
+    const tmp = `${p}.${crypto.randomUUID()}.tmp`
+    try {
+        await fs.writeJson(tmp, state, { spaces: 2 })
+        await fs.rename(tmp, p)
+    } finally {
+        await fs.remove(tmp).catch(() => {})
+    }
 }
 
 async function sha256(file) {
@@ -182,84 +187,87 @@ async function fetchManifest() {
         }
         return manifest
     } catch (err) {
-        log.warn('Client manifest unavailable; using the local build.', err.message)
+        log.warn('Client manifest unavailable.', err.message)
         return null
     }
 }
 
-async function downloadFile(url, destination, fileSize, onProgress) {
+async function downloadFile(url, destination) {
     const stream = got.stream(url, {
-        timeout: { request: 30000 },
+        timeout: { connect: 10000, response: 15000, socket: 30000 },
         retry: 1,
         headers: { 'User-Agent': 'Lisyansk-Launcher-ClientSync/1.0' }
     })
-    let total = fileSize || 0
-    stream.on('response', res => {
-        if (!total) total = Number(res.headers['content-length']) || 0
+    const hash = crypto.createHash('sha256')
+    const checksum = new Transform({
+        transform(chunk, _encoding, callback) {
+            hash.update(chunk)
+            callback(null, chunk)
+        }
     })
-    stream.on('downloadProgress', ({ transferred, percent }) => {
-        const pct = Number.isFinite(percent) ? Math.round(percent * 100) : (total ? Math.round(transferred / total * 100) : 0)
-        onProgress(Lang.queryJS('landing.clientImage.downloadingFile'), pct)
-    })
-    await new Promise((resolve, reject) => {
-        const out = fs.createWriteStream(destination)
-        stream.on('error', reject)
-        out.on('error', reject)
-        out.on('finish', resolve)
-        stream.pipe(out)
-    })
+    await pipeline(stream, checksum, fs.createWriteStream(destination))
+    return hash.digest('hex')
 }
 
 /**
  * Apply the manifest: fetch only changed files, verify, then commit state.
  */
 async function applyDelta(manifest, state, onProgress) {
-    const tmp = path.join(os.tmpdir(), TMP_NAME)
-    await fs.emptyDir(tmp)
-
     const baseUrl = manifest.baseUrl || Config.CLIENT_BASE_URL.replace(/\/?$/, '/')
     const base = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`
-    const nextFiles = {}
-    const total = manifest.files.length
+    const nextFiles = Object.create(null)
+    const destinations = new Set()
+    const entries = manifest.files.map(entry => {
+        const { key, dest } = safeResolve(entry?.path)
+        const expected = String(entry.sha256 || '').toLowerCase()
+        const destinationKey = process.platform === 'win32' ? dest.toLowerCase() : dest
+        if (!/^[0-9a-f]{64}$/.test(expected) || destinations.has(destinationKey)) {
+            throw displayable(Lang.queryJS('landing.clientImage.badEntry'))
+        }
+        destinations.add(destinationKey)
+        nextFiles[key] = expected
+        return { key, dest, expected }
+    })
+    const tmp = await fs.mkdtemp(path.join(dataDirectory(), '.client-sync-'))
+    let cursor = 0
     let done = 0
+    let lastPercent = -1
+    let failure
+
+    async function worker() {
+        while (!failure && cursor < entries.length) {
+            const index = cursor++
+            const { key, dest, expected } = entries[index]
+            try {
+                // A failed sync can leave verified files on disk before the version is committed.
+                const current = await fs.pathExists(dest)
+                    && ((!state.updating && state.files[key] === expected) || await sha256(dest) === expected)
+                if (!current) {
+                    const part = path.join(tmp, `${index}.part`)
+                    const actual = await downloadFile(new URL(key, base).href, part)
+                    if (actual !== expected) {
+                        throw displayable(Lang.queryJS('landing.clientImage.badHash'))
+                    }
+                    await fs.ensureDir(path.dirname(dest))
+                    await fs.move(part, dest, { overwrite: true })
+                }
+                done++
+                const percent = Math.floor(done / entries.length * 100)
+                if (percent !== lastPercent) {
+                    lastPercent = percent
+                    onProgress(Lang.queryJS('landing.clientImage.syncingFiles', { done, total: entries.length }), percent)
+                }
+            } catch (error) {
+                failure ??= error
+            }
+        }
+    }
 
     try {
-        for (const entry of manifest.files) {
-            const { key, dest } = safeResolve(entry.path)
-            const expected = String(entry.sha256 || '').toLowerCase()
-            if (!/^[0-9a-f]{64}$/.test(expected)) {
-                throw displayable(Lang.queryJS('landing.clientImage.badEntry'))
-            }
-
-            if (state.files[key] === expected && await fs.pathExists(dest)) {
-                nextFiles[key] = expected
-                done++
-                onProgress(Lang.queryJS('landing.clientImage.checking'), Math.round(done / total * 100))
-                continue
-            }
-
-            let url
-            try {
-                url = new URL(key, base).toString()
-            } catch (_err) {
-                throw displayable(Lang.queryJS('landing.clientImage.badEntry'))
-            }
-
-            onProgress(Lang.queryJS('landing.clientImage.downloadingFile', { file: key }), Math.round(done / total * 100))
-            const part = path.join(tmp, `${done}.part`)
-            await downloadFile(url, part, entry.size, onProgress)
-
-            if (await sha256(part) !== expected) {
-                await fs.remove(part).catch(() => {})
-                throw displayable(Lang.queryJS('landing.clientImage.badHash'))
-            }
-
-            await fs.ensureDir(path.dirname(dest))
-            await fs.move(part, dest, { overwrite: true })
-            nextFiles[key] = expected
-            done++
-            onProgress(Lang.queryJS('landing.clientImage.checking'), Math.round(done / total * 100))
-        }
+        await writeState({ ...state, updating: true })
+        // Let in-flight workers finish before removing their temporary directory.
+        await Promise.all(Array.from({ length: Math.min(PARALLEL_DOWNLOADS, entries.length) }, worker))
+        if (failure) throw failure
 
         // Remove files that are no longer part of the build. Only managed
         // paths are considered, so player configs/saves are never deleted.
@@ -285,7 +293,7 @@ async function applyDelta(manifest, state, onProgress) {
 /**
  * Ensure the local client build matches the server manifest.
  *
- * Network failures are non-fatal: the launcher continues with the local build.
+ * When the server is unavailable, the launcher can use a complete local build.
  *
  * @param {function} onProgress Called with (message, percent).
  */
@@ -300,9 +308,12 @@ exports.ensureCurrent = async function (onProgress = () => {}) {
     }
 
     const manifest = await fetchManifest()
-    if (!manifest) return
+    if (!manifest) {
+        if (state.updating) throw displayable(Lang.queryJS('landing.clientImage.syncFailed'))
+        return
+    }
 
-    if (manifest.version && manifest.version === state.version) {
+    if (!state.updating && manifest.version && manifest.version === state.version) {
         return
     }
 
