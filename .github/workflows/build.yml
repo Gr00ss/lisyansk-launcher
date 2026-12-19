@@ -47,7 +47,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          gh api --paginate --slurp "/repos/$GITHUB_REPOSITORY/releases" > "$RUNNER_TEMP/launcher-releases.json"
+          gh api --paginate --slurp "repos/$GITHUB_REPOSITORY/releases" > "$RUNNER_TEMP/launcher-releases.json"
           node scripts/resolve-launcher-release.mjs "$RUNNER_TEMP/launcher-releases.json"
       - name: Set version for this build
         if: steps.release.outputs.skip == 'false'
@@ -83,7 +83,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          main_sha="$(gh api "/repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
+          main_sha="$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')"
           if [[ "$main_sha" != "$GITHUB_SHA" ]]; then
             echo "main has advanced. The newer push will publish its release."
             exit 0
