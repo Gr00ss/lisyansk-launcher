@@ -1080,6 +1080,7 @@ const settingsUpdateChangelogTitle = settingsTabUpdate.getElementsByClassName('s
 const settingsUpdateChangelogText  = settingsTabUpdate.getElementsByClassName('settingsChangelogText')[0]
 const settingsUpdateChangelogCont  = settingsTabUpdate.getElementsByClassName('settingsChangelogContainer')[0]
 const settingsUpdateActionButton   = document.getElementById('settingsUpdateActionButton')
+let launcherUpdateState = { phase: 'idle' }
 
 /**
  * Update the properties of the update action button.
@@ -1091,17 +1092,15 @@ const settingsUpdateActionButton   = document.getElementById('settingsUpdateActi
 function settingsUpdateButtonStatus(text, disabled = false, handler = null){
     settingsUpdateActionButton.innerHTML = text
     settingsUpdateActionButton.disabled = disabled
-    if(handler != null){
-        settingsUpdateActionButton.onclick = handler
-    }
+    settingsUpdateActionButton.onclick = handler
 }
 
 /**
  * Populate the update tab with relevant information.
  * 
- * @param {Object} data The update data.
+ * @param {Object} state The state reported by the main process.
  */
-function populateSettingsUpdateInformation(data){
+function populateSettingsUpdateInformation(state){
     if(process.env.PORTABLE_EXECUTABLE_FILE){
         settingsUpdateTitle.textContent = Lang.queryJS('settings.updates.portableTitle')
         settingsUpdateChangelogCont.style.display = 'none'
@@ -1112,40 +1111,54 @@ function populateSettingsUpdateInformation(data){
         return
     }
 
-    if(data != null){
-        settingsUpdateTitle.innerHTML = isPrerelease(data.version) ? Lang.queryJS('settings.updates.newPreReleaseTitle') : Lang.queryJS('settings.updates.newReleaseTitle')
+    const { phase, info, message, percent } = state
+    settingsUpdateTitle.title = message ?? ''
+    if(info){
+        settingsUpdateTitle.textContent = Lang.queryJS('settings.updates.newReleaseTitle')
         settingsUpdateChangelogCont.style.display = null
-        settingsUpdateChangelogTitle.innerHTML = data.releaseName
-        settingsUpdateChangelogText.innerHTML = data.releaseNotes
-        populateVersionInformation(data.version, settingsUpdateVersionValue, settingsUpdateVersionTitle, settingsUpdateVersionCheck)
-        
-        if(process.platform === 'darwin'){
-            settingsUpdateButtonStatus(Lang.queryJS('settings.updates.downloadButton'), false, () => {
-                shell.openExternal(data.darwindownload)
-            })
-        } else {
-            settingsUpdateButtonStatus(Lang.queryJS('settings.updates.downloadingButton'), true)
-        }
+        settingsUpdateChangelogTitle.textContent = info.releaseName || info.version
+        const notes = new DOMParser().parseFromString(typeof info.releaseNotes === 'string' ? info.releaseNotes : '', 'text/html')
+        settingsUpdateChangelogText.textContent = notes.body.textContent
     } else {
-        settingsUpdateTitle.innerHTML = Lang.queryJS('settings.updates.latestVersionTitle')
+        settingsUpdateTitle.textContent = Lang.queryJS(phase === 'error' ? 'settings.updates.updateErrorTitle'
+            : phase === 'current' ? 'settings.updates.latestVersionTitle' : 'settings.updates.currentVersionTitle')
         settingsUpdateChangelogCont.style.display = 'none'
-        populateVersionInformation(launcherVersion, settingsUpdateVersionValue, settingsUpdateVersionTitle, settingsUpdateVersionCheck)
-        settingsUpdateButtonStatus(Lang.queryJS('settings.updates.checkForUpdatesButton'), false, () => {
-            if(!isDev){
+    }
+    populateVersionInformation(info?.version ?? launcherVersion, settingsUpdateVersionValue, settingsUpdateVersionTitle, settingsUpdateVersionCheck)
+
+    switch(phase){
+        case 'checking':
+            settingsUpdateButtonStatus(Lang.queryJS('settings.updates.checkingForUpdatesButton'), true)
+            break
+        case 'downloading':
+            settingsUpdateButtonStatus(Lang.queryJS('settings.updates.downloadingProgress', { percent }), true)
+            break
+        case 'ready':
+            settingsUpdateButtonStatus(Lang.queryJS('settings.updates.installNowButton'), false, () => {
+                ipcRenderer.send('autoUpdateAction', 'installUpdateNow')
+            })
+            break
+        case 'available':
+            settingsUpdateButtonStatus(Lang.queryJS('settings.updates.downloadButton'), false, () => {
+                const arch = process.arch === 'arm64' ? 'arm64' : 'x64'
+                shell.openExternal(`https://github.com/${SettingsConfig.GITHUB_REPO}/releases/download/v${info.version}/Lisyansk-Launcher-setup-${info.version}-${arch}.dmg`)
+            })
+            break
+        default:
+            settingsUpdateButtonStatus(Lang.queryJS('settings.updates.checkForUpdatesButton'), isDev, () => {
                 ipcRenderer.send('autoUpdateAction', 'checkForUpdate')
-                settingsUpdateButtonStatus(Lang.queryJS('settings.updates.checkingForUpdatesButton'), true)
-            }
-        })
+            })
     }
 }
 
 /**
  * Prepare update tab for display.
  * 
- * @param {Object} data The update data.
+ * @param {Object} state The most recent update state, if available.
  */
-function prepareUpdateTab(data = null){
-    populateSettingsUpdateInformation(data)
+function prepareUpdateTab(state = launcherUpdateState){
+    launcherUpdateState = state
+    populateSettingsUpdateInformation(launcherUpdateState)
 }
 
 /**

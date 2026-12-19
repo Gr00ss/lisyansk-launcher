@@ -15,55 +15,72 @@ const isPortable                        = process.platform === 'win32' && Boolea
 // Setup Lang
 LangLoader.setupLanguage()
 
-// Setup auto updater.
-function initAutoUpdater(event) {
+const updatesEnabled = !isDev && !isPortable
+let autoUpdatesStarted = false
+let updateState = { phase: 'idle' }
 
-    // Autodownload + install on quit. The renderer drives the progress UI.
-    autoUpdater.autoDownload = true
-    autoUpdater.autoInstallOnAppQuit = true
-    autoUpdater.allowDowngrade = false
-
-    if(isDev){
-        autoUpdater.autoInstallOnAppQuit = false
-        autoUpdater.updateConfigPath = path.join(__dirname, 'dev-app-update.yml')
+function sendUpdateState(target = win?.webContents) {
+    if(target && !target.isDestroyed()){
+        target.send('autoUpdateNotification', updateState)
     }
-    if(process.platform === 'darwin'){
-        autoUpdater.autoDownload = false
-    }
-    autoUpdater.on('update-available', (info) => {
-        event.sender.send('autoUpdateNotification', 'update-available', info)
-    })
-    autoUpdater.on('update-downloaded', (info) => {
-        event.sender.send('autoUpdateNotification', 'update-downloaded', info)
-    })
-    autoUpdater.on('update-not-available', (info) => {
-        event.sender.send('autoUpdateNotification', 'update-not-available', info)
-    })
-    autoUpdater.on('checking-for-update', () => {
-        event.sender.send('autoUpdateNotification', 'checking-for-update')
-    })
-    autoUpdater.on('error', (err) => {
-        event.sender.send('autoUpdateNotification', 'realerror', err)
-    }) 
 }
 
-// Open channel to listen for update actions.
+function setUpdateState(phase, details = {}) {
+    updateState = { phase, ...details }
+    sendUpdateState()
+}
+
+function showUpdateError(error) {
+    setUpdateState('error', { message: error.message || String(error) })
+}
+
+function checkForLauncherUpdate() {
+    if(['checking', 'downloading', 'ready'].includes(updateState.phase)) return
+    autoUpdater.checkForUpdates().catch(error => {
+        if(updateState.phase !== 'error') showUpdateError(error)
+    })
+}
+
+function startAutoUpdates() {
+    if(!updatesEnabled || autoUpdatesStarted) return
+    autoUpdatesStarted = true
+
+    autoUpdater.autoDownload = process.platform !== 'darwin'
+    autoUpdater.autoInstallOnAppQuit = autoUpdater.autoDownload
+    autoUpdater.allowDowngrade = false
+    autoUpdater.disableWebInstaller = true
+    autoUpdater.on('checking-for-update', () => setUpdateState('checking'))
+    autoUpdater.on('update-available', (info) => {
+        const phase = autoUpdater.autoDownload ? 'downloading' : 'available'
+        setUpdateState(phase, { info, percent: 0 })
+    })
+    autoUpdater.on('download-progress', ({ percent }) => {
+        const progress = Math.floor(percent)
+        if(updateState.phase === 'downloading' && progress !== updateState.percent){
+            setUpdateState('downloading', { info: updateState.info, percent: progress })
+        }
+    })
+    autoUpdater.on('update-downloaded', (info) => setUpdateState('ready', { info }))
+    autoUpdater.on('update-not-available', () => setUpdateState('current'))
+    autoUpdater.on('error', showUpdateError)
+
+    checkForLauncherUpdate()
+    setInterval(checkForLauncherUpdate, 30 * 60 * 1000).unref()
+}
+
 ipcMain.on('autoUpdateAction', (event, arg) => {
-    if(isPortable) return
+    if(!updatesEnabled) return
     switch(arg){
         case 'initAutoUpdater':
-            console.log('Initializing auto updater.')
-            initAutoUpdater(event)
-            event.sender.send('autoUpdateNotification', 'ready')
+            sendUpdateState(event.sender)
+            startAutoUpdates()
             break
         case 'checkForUpdate':
-            autoUpdater.checkForUpdates()
-                .catch(err => {
-                    event.sender.send('autoUpdateNotification', 'realerror', err)
-                })
+            if(autoUpdatesStarted) checkForLauncherUpdate()
+            else startAutoUpdates()
             break
         case 'installUpdateNow':
-            autoUpdater.quitAndInstall()
+            if(updateState.phase === 'ready') autoUpdater.quitAndInstall()
             break
         default:
             console.log('Unknown argument', arg)
@@ -212,15 +229,10 @@ function getPlatformIcon(filename){
     return path.join(__dirname, 'app', 'assets', 'images', `${filename}.${ext}`)
 }
 
-// Production builds check GitHub Releases shortly after start in addition to
-// the periodic check started by the renderer UI.
-if(!isDev && !isPortable){
+// Start even if the renderer cannot load the game distribution.
+if(updatesEnabled){
     app.on('ready', () => {
-        setTimeout(() => {
-            autoUpdater.checkForUpdates().catch(err => {
-                console.error('Startup update check failed:', err)
-            })
-        }, 5000)
+        setTimeout(startAutoUpdates, 5000)
     })
 }
 

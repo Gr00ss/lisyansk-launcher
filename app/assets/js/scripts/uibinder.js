@@ -66,11 +66,6 @@ function resolveDistroServer(data, serverId = ConfigManager.getSelectedServer())
 
 async function showMainUI(data){
 
-    if(!isDev && !process.env.PORTABLE_EXECUTABLE_FILE){
-        loggerAutoUpdater.info('Initializing..')
-        ipcRenderer.send('autoUpdateAction', 'initAutoUpdater')
-    }
-
     await prepareSettings(true)
     updateSelectedServer(LauncherConfig.getServer(ConfigManager.getSelectedServer()) || LauncherConfig.SERVERS[0])
     refreshServerStatus()

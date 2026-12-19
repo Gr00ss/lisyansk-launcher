@@ -246,13 +246,15 @@ releaseNotesFailed = "Failed to load release notes."
 [js.settings.updates]
 portableTitle = "Портативная версия"
 portableDownloadButton = "Скачать свежую версию"
-newReleaseTitle = "New Release Available"
-newPreReleaseTitle = "New Pre-release Available"
-downloadingButton = "Downloading.."
-downloadButton = 'Download from GitHub<span style="font-size: 10px;color: gray;text-shadow: none !important;">Close the launcher and run the dmg to update.</span>'
-latestVersionTitle = "You Are Running the Latest Version"
-checkForUpdatesButton = "Check for Updates"
-checkingForUpdatesButton = "Checking for Updates.."
+newReleaseTitle = "Доступно обновление"
+currentVersionTitle = "Текущая версия лаунчера"
+updateErrorTitle = "Не удалось проверить или загрузить обновление"
+downloadingProgress = "Загрузка обновления — {percent}%"
+downloadButton = "Скачать обновление с GitHub"
+latestVersionTitle = "Установлена последняя версия"
+checkForUpdatesButton = "Проверить обновления"
+checkingForUpdatesButton = "Проверка обновлений…"
+installNowButton = "Установить обновление"
 
 [js.auth.lisyansk.error]
 invalidCredentialsTitle = "Error During Login:<br>Invalid Credentials"
@@ -275,8 +277,3 @@ closeButton = "Close"
 failedMessageTitle = "Failed to Refresh Login"
 failedMessage = "We were unable to refresh the login for <strong>{account}</strong>. Please sign in again."
 loginButton = "Login"
-
-[js.uicore.autoUpdate]
-checkingForUpdateButton = "Checking for Updates..."
-installNowButton = "Install Now"
-checkForUpdatesButton = "Check for Updates"
