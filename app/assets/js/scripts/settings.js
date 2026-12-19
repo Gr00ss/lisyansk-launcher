@@ -5,6 +5,8 @@ const launcherVersion = require('../package.json').version
 
 const DropinModUtil  = require('./assets/js/dropinmodutil')
 const SettingsConfig         = require('./assets/js/lisyanskconfig')
+const SettingsMinecrauth     = require('./assets/js/minecrauth')
+const SkinPreview           = require('./assets/js/skinpreview')
 
 /**
  * Distribution entry for the selected Lisyansk server.
@@ -340,6 +342,98 @@ settingsNavDone.onclick = async () => {
 
 const settingsLisyanskAccount = document.getElementById('settingsLisyanskAccount')
 const settingsLisyanskLogOut = document.getElementById('settingsLisyanskLogOut')
+const skinPreview = document.getElementById('settingsLisyanskAccountImage')
+const skinPlaceholder = document.getElementById('settingsSkinPlaceholder')
+const skinStatus = document.getElementById('settingsSkinStatus')
+const skinDialog = document.getElementById('settingsSkinDialog')
+const skinForm = document.getElementById('settingsSkinForm')
+const skinFile = document.getElementById('settingsSkinFile')
+const skinModel = document.getElementById('settingsSkinModel')
+const skinUploadStatus = document.getElementById('settingsSkinUploadStatus')
+const skinCancel = document.getElementById('settingsSkinCancel')
+const skinSave = document.getElementById('settingsSkinSave')
+let skinRequest = 0
+let currentSkinModel = 'classic'
+let skinDialogUUID
+
+async function loadAccountSkin(account){
+    const request = ++skinRequest
+    skinPreview.hidden = true
+    skinPlaceholder.hidden = false
+    currentSkinModel = 'classic'
+    skinStatus.textContent = ''
+    if(!account) return
+
+    skinStatus.textContent = Lang.queryJS('settings.skin.loading')
+    try {
+        const skin = await SettingsMinecrauth.getProfileSkin(account.uuid)
+        if(request !== skinRequest) return
+        if(!skin){
+            skinStatus.textContent = Lang.queryJS('settings.skin.empty')
+            return
+        }
+        const image = new Image()
+        image.referrerPolicy = 'no-referrer'
+        image.src = skin.url
+        await image.decode()
+        if(request !== skinRequest) return
+        SkinPreview.render(skinPreview, image, skin.model)
+        currentSkinModel = skin.model
+        skinPlaceholder.hidden = true
+        skinPreview.hidden = false
+        skinStatus.textContent = ''
+    } catch (error) {
+        if(request !== skinRequest) return
+        console.warn('Unable to render the account skin:', error.message)
+        skinStatus.textContent = Lang.queryJS('settings.skin.previewFailed')
+    }
+}
+
+document.getElementById('settingsChangeSkin').onclick = () => {
+    const account = ConfigManager.getSelectedAccount()
+    if(!account) return
+    skinForm.reset()
+    skinDialogUUID = account.uuid
+    skinModel.value = currentSkinModel
+    skinUploadStatus.textContent = ''
+    skinDialog.showModal()
+}
+
+skinCancel.onclick = () => skinDialog.close()
+skinDialog.addEventListener('cancel', event => {
+    if(skinSave.disabled) event.preventDefault()
+})
+skinDialog.addEventListener('close', () => skinForm.reset())
+
+skinForm.onsubmit = async event => {
+    event.preventDefault()
+    const [file] = skinFile.files
+    if(!file || skinSave.disabled) return
+
+    skinSave.disabled = skinCancel.disabled = skinFile.disabled = skinModel.disabled = true
+    skinUploadStatus.textContent = Lang.queryJS('settings.skin.uploading')
+    try {
+        const header = Buffer.from(await file.slice(0, 24).arrayBuffer())
+        const valid = header.length === 24 && header.subarray(0, 8).toString('hex') === '89504e470d0a1a0a'
+            && header.toString('ascii', 12, 16) === 'IHDR' && header.readUInt32BE(16) === 64
+            && [32, 64].includes(header.readUInt32BE(20))
+        if(!valid){
+            skinUploadStatus.textContent = Lang.queryJS('settings.skin.invalidImage')
+            return
+        }
+        await AuthManager.changeSelectedSkin(skinDialogUUID, await file.arrayBuffer(), skinModel.value)
+        skinDialog.close()
+        await loadAccountSkin(ConfigManager.getSelectedAccount())
+        if(!skinPreview.hidden){
+            skinStatus.textContent = Lang.queryJS('settings.skin.saved')
+        }
+    } catch (error) {
+        skinUploadStatus.textContent = error.statusCode || error.message === Lang.queryJS('settings.skin.sessionExpired')
+            ? error.message : Lang.queryJS('settings.skin.uploadFailed')
+    } finally {
+        skinSave.disabled = skinCancel.disabled = skinFile.disabled = skinModel.disabled = false
+    }
+}
 
 settingsLisyanskLogOut.onclick = () => {
     const account = ConfigManager.getSelectedAccount()
@@ -380,10 +474,10 @@ settingsLisyanskLogOut.onclick = () => {
 function prepareAccountsTab(){
     const account = ConfigManager.getSelectedAccount()
     settingsLisyanskAccount.hidden = account == null
+    void loadAccountSkin(account)
     if(account == null){
         return
     }
-    document.getElementById('settingsLisyanskAccountImage').src = `https://mc-heads.net/body/${encodeURIComponent(account.uuid)}/60`
     document.getElementById('settingsLisyanskAccountName').textContent = account.displayName
     document.getElementById('settingsLisyanskAccountId').textContent = account.uuid
 }

@@ -32,7 +32,9 @@
 
                 <div class="settingsAuthAccount" id="settingsLisyanskAccount" hidden>
                     <div class="settingsAuthAccountLeft">
-                        <img class="settingsAuthAccountImage" id="settingsLisyanskAccountImage" alt="">
+                        <canvas class="settingsAuthAccountImage" id="settingsLisyanskAccountImage" width="16" height="32"
+                            role="img" aria-label="<%= lang('settings.skinPreview') %>" hidden></canvas>
+                        <span id="settingsSkinPlaceholder" aria-hidden="true"></span>
                     </div>
                     <div class="settingsAuthAccountRight">
                         <div class="settingsAuthAccountDetails">
@@ -46,11 +48,34 @@
                             </div>
                         </div>
                         <div class="settingsAuthAccountActions">
+                            <button type="button" class="ui-glass" id="settingsChangeSkin"><%= lang('settings.changeSkin') %></button>
                             <button type="button" class="settingsAuthAccountLogOut" id="settingsLisyanskLogOut"><%= lang('settings.authAccountLogOut') %></button>
                         </div>
+                        <p id="settingsSkinStatus" role="status"></p>
                     </div>
                 </div>
             </div>
+            <dialog id="settingsSkinDialog" aria-labelledby="settingsSkinDialogTitle">
+                <form id="settingsSkinForm">
+                    <h3 id="settingsSkinDialogTitle"><%= lang('settings.changeSkin') %></h3>
+                    <label>
+                        <%= lang('settings.skinFile') %>
+                        <input id="settingsSkinFile" type="file" accept=".png,image/png" required>
+                    </label>
+                    <label>
+                        <%= lang('settings.skinModel') %>
+                        <select id="settingsSkinModel">
+                            <option value="classic"><%= lang('settings.skinClassic') %></option>
+                            <option value="slim"><%= lang('settings.skinSlim') %></option>
+                        </select>
+                    </label>
+                    <p id="settingsSkinUploadStatus" role="status"></p>
+                    <div class="settingsSkinDialogActions">
+                        <button type="button" id="settingsSkinCancel"><%= lang('settings.skinCancel') %></button>
+                        <button type="submit" class="ui-glass" id="settingsSkinSave"><%= lang('settings.skinSave') %></button>
+                    </div>
+                </form>
+            </dialog>
         </div>
         <div id="settingsTabMinecraft" class="settingsTab" style="display: none;">
             <div class="settingsTabHeader">
@@ -105,25 +130,19 @@
                 </div>
             </div>
             <div id="settingsModsContainer">
-                <div id="settingsReqModsContainer">
-                    <div class="settingsModsHeader"><%- lang('settings.requiredMods') %></div>
-                    <div id="settingsReqModsContent">
-
-                    </div>
-                </div>
-                <div id="settingsOptModsContainer">
-                    <div class="settingsModsHeader"><%- lang('settings.optionalMods') %></div>
-                    <div id="settingsOptModsContent">
-                        
-                    </div>
-                </div>
                 <div id="settingsDropinModsContainer">
                     <div class="settingsModsHeader"><%- lang('settings.dropinMods') %></div>
                     <button id="settingsDropinFileSystemButton"><%= lang('settings.openModsFolder') %></button>
-                    <div id="settingsDropinModsContent">
-                        
-                    </div>
+                    <div id="settingsDropinModsContent"></div>
                 </div>
+                <div id="settingsOptModsContainer">
+                    <div class="settingsModsHeader"><%- lang('settings.optionalMods') %></div>
+                    <div id="settingsOptModsContent"></div>
+                </div>
+                <details id="settingsReqModsContainer">
+                    <summary class="settingsModsHeader"><%- lang('settings.requiredMods') %></summary>
+                    <div id="settingsReqModsContent"></div>
+                </details>
             </div>
         </div>
         <div id="settingsTabJava" class="settingsTab" style="display: none;">

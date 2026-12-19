@@ -700,9 +700,107 @@
 }
 .settingsAuthAccountImage {
     display: block;
-    width: 42px;
-    height: 84px;
-    object-fit: contain;
+    width: 56px;
+    height: 112px;
+    image-rendering: pixelated;
+}
+.settingsAuthAccountImage[hidden] {
+    display: none;
+}
+#settingsSkinPlaceholder {
+    display: block;
+    width: 56px;
+    height: 112px;
+    border-radius: var(--li-control-radius);
+    background: rgba(15, 11, 9, 0.28);
+}
+#settingsSkinPlaceholder[hidden] {
+    display: none;
+}
+#settingsSkinPlaceholder::before {
+    content: "";
+    display: block;
+    width: 100%;
+    height: 100%;
+    background-color: var(--li-accent);
+    mask: url('../images/icons/profile.svg') center / 24px no-repeat;
+}
+#settingsSkinStatus,
+#settingsSkinUploadStatus {
+    margin: 0;
+    color: var(--li-accent);
+}
+#settingsSkinStatus {
+    flex-basis: 100%;
+}
+#settingsSkinStatus:empty,
+#settingsSkinUploadStatus:empty {
+    display: none;
+}
+#settingsSkinDialog {
+    box-sizing: border-box;
+    width: min(390px, calc(100vw - 32px));
+    max-height: calc(100vh - 32px);
+    padding: 18px;
+    border: 1px solid var(--li-border);
+    border-radius: var(--li-control-radius);
+    background: var(--li-panel);
+    color: var(--li-text);
+}
+#settingsSkinDialog::backdrop {
+    background: rgba(15, 11, 9, 0.65);
+    backdrop-filter: blur(5px);
+}
+#settingsSkinForm,
+#settingsSkinForm label {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+}
+#settingsSkinForm {
+    gap: 14px;
+}
+#settingsSkinDialogTitle {
+    margin: 0;
+}
+#settingsSkinForm :is(input, select) {
+    box-sizing: border-box;
+    width: 100%;
+    font: inherit;
+}
+#settingsSkinModel {
+    padding: 8px;
+    border: 1px solid var(--li-border);
+    border-radius: var(--li-control-radius);
+    background: #2a211d;
+    color: var(--li-text);
+}
+.settingsSkinDialogActions {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+#settingsReqModsContainer > summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    cursor: pointer;
+    list-style: none;
+}
+#settingsReqModsContainer > summary::-webkit-details-marker {
+    display: none;
+}
+#settingsReqModsContainer > summary::after {
+    content: "";
+    width: 7px;
+    height: 7px;
+    border-right: 2px solid currentColor;
+    border-bottom: 2px solid currentColor;
+    transform: translateX(-3px) rotate(45deg);
+}
+#settingsReqModsContainer[open] > summary::after {
+    transform: translateX(-3px) rotate(225deg);
 }
 .settingsAuthAccountRight {
     flex: 1;

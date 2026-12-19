@@ -115,6 +115,58 @@ exports.newClientToken = function () {
     return crypto.randomUUID()
 }
 
+function profileId(uuid) {
+    const id = String(uuid ?? '').replaceAll('-', '').toLowerCase()
+    if (!/^[a-f0-9]{32}$/.test(id)) throw new Error('Invalid Minecraft profile ID')
+    return id
+}
+
+exports.getProfileSkin = async function (uuid) {
+    const res = await client.get(`sessionserver/session/minecraft/profile/${profileId(uuid)}`, {
+        headers: { 'cache-control': 'no-cache' }
+    })
+    if (res.statusCode === 204 || res.statusCode === 404) return null
+    if (res.statusCode !== 200) throw new Error(`Profile request failed (HTTP ${res.statusCode})`)
+    const profile = parseBody(res)
+    if (!Array.isArray(profile?.properties)) throw new Error('Invalid Minecraft profile response')
+    const texturesProperty = profile.properties.find(property => property.name === 'textures')
+    if (!texturesProperty) return null
+
+    const skin = JSON.parse(Buffer.from(texturesProperty.value, 'base64').toString('utf8')).textures?.SKIN
+    if (!skin?.url) return null
+    const url = new URL(skin.url)
+    if (url.protocol !== 'https:' || url.origin !== new URL(Config.AUTH_BASE_URL).origin || url.username || url.password) {
+        throw new Error('Skin URL does not belong to Lisyansk Auth')
+    }
+    return { url: url.href, model: skin.metadata?.model === 'slim' ? 'slim' : 'classic' }
+}
+
+exports.uploadSkin = async function (uuid, accessToken, png, model) {
+    const form = new FormData()
+    form.set('model', model === 'slim' ? 'slim' : '')
+    form.set('file', new Blob([png], { type: 'image/png' }), 'skin.png')
+    const body = new Response(form)
+    const res = await client.put(`api/user/profile/${profileId(uuid)}/skin`, {
+        followRedirect: false,
+        headers: {
+            authorization: `Bearer ${accessToken}`,
+            'content-type': body.headers.get('content-type')
+        },
+        body: Buffer.from(await body.arrayBuffer())
+    })
+    if (res.statusCode === 204) return
+
+    const labels = {
+        400: 'invalidImage',
+        401: 'sessionExpired',
+        403: 'uploadDenied',
+        404: 'profileUnavailable'
+    }
+    const error = new Error(Lang.queryJS(`settings.skin.${labels[res.statusCode] ?? 'uploadFailed'}`))
+    error.statusCode = res.statusCode
+    throw error
+}
+
 /**
  * Authenticate with a username and password.
  *

@@ -100,3 +100,20 @@ exports.validateSelected = async function() {
         return false
     }
 }
+
+exports.changeSelectedSkin = async function(uuid, png, model) {
+    const account = ConfigManager.getSelectedAccount()
+    const sessionExpired = () => new Error(Lang.queryJS('settings.skin.sessionExpired'))
+    const token = account?.accessToken
+    if (account?.uuid !== uuid || !token) throw sessionExpired()
+
+    try {
+        await Minecrauth.uploadSkin(uuid, token, png, model)
+    } catch (error) {
+        if (error.statusCode !== 401) throw error
+        if (!await exports.validateSelected()) throw sessionExpired()
+        const refreshed = ConfigManager.getSelectedAccount()
+        if (refreshed?.uuid !== uuid || !refreshed.accessToken || refreshed.accessToken === token) throw sessionExpired()
+        await Minecrauth.uploadSkin(uuid, refreshed.accessToken, png, model)
+    }
+}
