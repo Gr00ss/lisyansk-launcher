@@ -1,4 +1,5 @@
 // Requirements
+const { ensureDir } = require('fs-extra')
 const os     = require('os')
 const semver = require('semver')
 const launcherVersion = require('../package.json').version
@@ -506,6 +507,26 @@ const settingsModsContainer = document.getElementById('settingsModsContainer')
 const settingsOptionalModsSearch = document.getElementById('settingsOptionalModsSearch')
 const settingsOptionalModsList = document.getElementById('settingsOptModsContent')
 const settingsOptionalModsStatus = document.getElementById('settingsOptionalModsStatus')
+
+document.getElementById('settingsOpenModsFolder').addEventListener('click', async () => {
+    const server = SettingsConfig.getServer(ConfigManager.getSelectedServer())
+    const modsDir = path.join(ConfigManager.getInstanceDirectory(), server?.id ?? SettingsConfig.DEFAULT_SERVER_ID, 'mods')
+
+    try {
+        await ensureDir(modsDir)
+        const error = await shell.openPath(modsDir)
+        if(error) throw new Error(error)
+    } catch (error) {
+        settingsLogger.error('Unable to open the mods folder.', error)
+        setOverlayContent(
+            Lang.queryJS('settings.mods.openFolderErrorTitle'),
+            Lang.queryJS('settings.mods.openFolderErrorDetails'),
+            Lang.queryJS('landing.launch.okay')
+        )
+        setOverlayHandler(null)
+        toggleOverlay(true)
+    }
+})
 
 function filterOptionalMods(){
     const query = settingsOptionalModsSearch.value.trim().toLowerCase()

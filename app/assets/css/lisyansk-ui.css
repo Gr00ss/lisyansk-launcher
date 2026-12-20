@@ -790,6 +790,12 @@
 .launcherUpdateDialogActions > button {
     padding: 8px 14px;
 }
+#settingsOpenModsFolder {
+    width: 100%;
+    min-height: 36px;
+    margin-bottom: 16px;
+    padding: 8px 12px;
+}
 #settingsOptionalModsSearch {
     box-sizing: border-box;
     width: 100%;

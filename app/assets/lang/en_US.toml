@@ -79,6 +79,7 @@ switchServerButton = "Switch"
 requiredMods = "Required Mods"
 optionalMods = "Optional Mods"
 optionalModsSearch = "Search optional mods"
+openModsFolder = "Open Folder"
 tabJavaHeaderText = "Java Settings"
 tabJavaHeaderDesc = "Manage the Java configuration (advanced)."
 memoryTitle = "Memory"
@@ -252,6 +253,8 @@ profileUnavailable = "Сервер не нашёл профиль или мар�
 uploadFailed = "Не удалось загрузить скин. Попробуй ещё раз."
 
 [js.settings.mods]
+openFolderErrorTitle = "Could not open the mods folder"
+openFolderErrorDetails = "Check that the launcher can access the selected server’s instance folder."
 noMatches = "No mods match your search."
 noOptionalMods = "This server has no optional mods."
 
