@@ -35,19 +35,65 @@ remote.getCurrentWebContents().on('devtools-opened', () => {
 webFrame.setZoomLevel(0)
 webFrame.setVisualZoomLevelLimits(1, 1)
 
+let offeredLauncherUpdate
+let installAfterDownload
+
+function maybePromptLauncherUpdate(){
+    if(isDev || process.env.PORTABLE_EXECUTABLE_FILE || !canShowLauncherUpdate()
+        || isOverlayVisible() || isLauncherGameActive()) return
+
+    const { phase, info } = launcherUpdateState
+    const dialog = document.getElementById('launcherUpdateDialog')
+    if(phase !== 'available' || !info?.version || offeredLauncherUpdate === info.version || dialog.open) return
+
+    offeredLauncherUpdate = info.version
+    dialog.returnValue = 'later'
+    document.getElementById('launcherUpdatePromptText').textContent =
+        Lang.queryJS('settings.updates.promptText', { version: info.version })
+    dialog.showModal()
+}
+
+function requestLauncherUpdate(info, installWhenReady = false){
+    if(process.platform === 'darwin'){
+        const arch = process.arch === 'arm64' ? 'arm64' : 'x64'
+        shell.openExternal(`https://github.com/${SettingsConfig.GITHUB_REPO}/releases/download/v${info.version}/Lisyansk-Launcher-setup-${info.version}-${arch}.dmg`)
+        return
+    }
+
+    if(installWhenReady) installAfterDownload = info.version
+    ipcRenderer.send('autoUpdateAction', 'downloadUpdate')
+}
+
 document.addEventListener('DOMContentLoaded', () => {
     if(isDev || process.env.PORTABLE_EXECUTABLE_FILE) return
 
     const updateButton = document.getElementById('landingUpdateButton')
+    const dialog = document.getElementById('launcherUpdateDialog')
+    dialog.addEventListener('close', () => {
+        if(dialog.returnValue === 'install' && launcherUpdateState.phase === 'available'
+            && launcherUpdateState.info.version === offeredLauncherUpdate && canShowLauncherUpdate()){
+            requestLauncherUpdate(launcherUpdateState.info, true)
+        }
+    })
     updateButton.onclick = () => {
         switchView(getCurrentView(), VIEWS.settings, 500, 500, () => {
             settingsNavItemListener(document.getElementById('settingsNavUpdate'), false)
         })
     }
     ipcRenderer.on('autoUpdateNotification', (_event, state) => {
-        if(state.phase === 'error') loggerAutoUpdater.error(state.message)
+        if(state.phase === 'error'){
+            loggerAutoUpdater.error(state.message)
+            installAfterDownload = undefined
+        }
         prepareUpdateTab(state)
-        updateButton.hidden = !['available', 'ready'].includes(state.phase)
+        updateButton.hidden = !['available', 'downloading', 'ready', 'error'].includes(state.phase)
+        if(state.phase === 'ready' && installAfterDownload === state.info.version){
+            installAfterDownload = undefined
+            if(canShowLauncherUpdate() && !isLauncherGameActive() && !isOverlayVisible()){
+                ipcRenderer.send('autoUpdateAction', 'installUpdateNow')
+            }
+        }
+        maybePromptLauncherUpdate()
     })
     ipcRenderer.send('autoUpdateAction', 'initAutoUpdater')
 }, { once: true })

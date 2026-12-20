@@ -24,6 +24,13 @@ const VIEWS = {
 
 // The currently shown view container.
 let currentView
+let landingShown = false
+let checkingSavedSession = false
+
+function canShowLauncherUpdate(){
+    return currentView === VIEWS.landing && landingShown && !checkingSavedSession
+        && ConfigManager.getSelectedAccount() != null
+}
 
 /**
  * Switch launcher views.
@@ -38,11 +45,16 @@ let currentView
  * fades in.
  */
 function switchView(current, next, currentFadeTime = 500, nextFadeTime = 500, onCurrentFade = () => {}, onNextFade = () => {}){
+    landingShown = false
     currentView = next
     $(`${current}`).fadeOut(currentFadeTime, async () => {
         await onCurrentFade()
         $(`${next}`).fadeIn(nextFadeTime, async () => {
             await onNextFade()
+            if(next === VIEWS.landing && currentView === next){
+                landingShown = true
+                maybePromptLauncherUpdate()
+            }
         })
     })
 }
@@ -77,7 +89,13 @@ async function showMainUI(data){
         // If this is enabled in a development environment we'll get ratelimited.
         // The relaunch frequency is usually far too high.
         if(!isDev && isLoggedIn){
-            validateSelectedAccount()
+            checkingSavedSession = true
+            validateSelectedAccount().then(valid => {
+                checkingSavedSession = false
+                if(valid) maybePromptLauncherUpdate()
+            }).catch(error => {
+                console.error('Could not validate the saved session.', error)
+            })
         }
 
         if(ConfigManager.isFirstLaunch()){
@@ -86,7 +104,12 @@ async function showMainUI(data){
         } else {
             if(isLoggedIn){
                 currentView = VIEWS.landing
-                $(VIEWS.landing).fadeIn(1000)
+                $(VIEWS.landing).fadeIn(1000, () => {
+                    if(currentView === VIEWS.landing){
+                        landingShown = true
+                        maybePromptLauncherUpdate()
+                    }
+                })
             } else {
                 // One authentication method: go straight to the login form.
                 loginCancelEnabled(false)

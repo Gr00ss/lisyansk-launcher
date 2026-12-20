@@ -130,13 +130,11 @@
                 </div>
             </div>
             <div id="settingsModsContainer">
-                <div id="settingsDropinModsContainer">
-                    <div class="settingsModsHeader"><%- lang('settings.dropinMods') %></div>
-                    <button id="settingsDropinFileSystemButton"><%= lang('settings.openModsFolder') %></button>
-                    <div id="settingsDropinModsContent"></div>
-                </div>
                 <div id="settingsOptModsContainer">
                     <div class="settingsModsHeader"><%- lang('settings.optionalMods') %></div>
+                    <input type="search" id="settingsOptionalModsSearch" aria-label="<%= lang('settings.optionalModsSearch') %>"
+                        placeholder="<%= lang('settings.optionalModsSearch') %>" aria-controls="settingsOptModsContent" autocomplete="off">
+                    <p id="settingsOptionalModsStatus" role="status" hidden></p>
                     <div id="settingsOptModsContent"></div>
                 </div>
                 <details id="settingsReqModsContainer">

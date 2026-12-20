@@ -825,15 +825,13 @@ input:checked + .toggleSwitchSlider:before {
 
 /* Mod elements sub-containers. */
 #settingsReqModsContainer,
-#settingsOptModsContainer,
-#settingsDropinModsContainer {
+#settingsOptModsContainer {
     padding-bottom: 25px;
 }
 
 /* Main content containers for mod elements. */
 #settingsReqModsContent,
-#settingsOptModsContent,
-#settingsDropinModsContent {
+#settingsOptModsContent {
     font-size: 12px;
     background: rgba(0, 0, 0, 0.25);
     border-radius: 3px;
@@ -841,8 +839,7 @@ input:checked + .toggleSwitchSlider:before {
 }
 
 /* Mod elements. */
-.settingsMod,
-.settingsDropinMod {
+.settingsMod {
     padding: 10px;
 }
 .settingsSubMod {
@@ -918,43 +915,6 @@ input:checked + .toggleSwitchSlider:before {
 /* Wrapper container for all submods. */
 .settingsSubModContainer {
     margin-top: 10px;
-}
-
-/* Button to open the mods folder for drop-in mods. */
-#settingsDropinFileSystemButton {
-    background: rgba(0, 0, 0, 0.25);
-    border: 1px solid rgba(126, 126, 126, 0.57);
-    border-radius: 3px;
-    height: 50px;
-    width: 100%;
-    text-align: left;
-    padding: 0px 50px;
-    cursor: pointer;
-    outline: none;
-    transition: 0.25s ease;
-    margin-bottom: 10px;
-}
-#settingsDropinFileSystemButton:hover,
-#settingsDropinFileSystemButton:focus,
-#settingsDropinFileSystemButton[drag] {
-    background: rgba(54, 54, 54, 0.25);
-}
-/* Refresh instructions on the file system button. */
-/* Button to remove drop-in mods. */
-.settingsDropinRemoveButton {
-    background: none;
-    border: none;
-    font-size: 10px;
-    text-align: left;
-    padding: 0px;
-    color: var(--li-accent);
-    font-weight: bold;
-    cursor: pointer;
-    outline: none;
-    transition: 0.25s ease;
-}
-.settingsDropinRemoveButton:active {
-    color: var(--li-accent-dark);
 }
 
 /* * *

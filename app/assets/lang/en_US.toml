@@ -22,6 +22,11 @@ newsErrorFailedSpan = "Failed to Load News"
 newsErrorRetryButton = "Try Again"
 newsErrorNoneSpan = "No News"
 
+[ejs.landing.updates]
+title = "Доступно обновление"
+later = "Позже"
+install = "Установить"
+
 [ejs.login]
 loginCancelText = "Cancel"
 loginSubheader = "Sign in to Lisyansk"
@@ -73,8 +78,7 @@ tabModsHeaderDesc = "Enable or disable mods."
 switchServerButton = "Switch"
 requiredMods = "Required Mods"
 optionalMods = "Optional Mods"
-dropinMods = "Drop-in Mods"
-openModsFolder = "Open Folder"
+optionalModsSearch = "Search optional mods"
 tabJavaHeaderText = "Java Settings"
 tabJavaHeaderDesc = "Manage the Java configuration (advanced)."
 memoryTitle = "Memory"
@@ -141,6 +145,11 @@ pleaseWait = "Please wait.."
 failureTitle = "Error During Launch"
 failureText = "See console (CTRL + Shift + i) for more details."
 okay = "Okay"
+
+[js.landing.crash]
+title = "Minecraft аварийно завершился"
+message = "Лаунчер сохранил журнал сбоя в папке crash-reports."
+openReport = "Показать журнал"
 
 [js.landing.selectedAccount]
 noAccountSelected = "No Account Selected"
@@ -242,12 +251,9 @@ uploadDenied = "Сервер запретил загрузку скина для
 profileUnavailable = "Сервер не нашёл профиль или маршрут загрузки."
 uploadFailed = "Не удалось загрузить скин. Попробуй ещё раз."
 
-[js.settings.dropinMods]
-removeButton = "Remove"
-deleteFailedTitle = "Failed to Delete<br>Drop-in Mod {fullName}"
-deleteFailedMessage = "Make sure the file is not in use and try again."
-failedToggleTitle = "Failed to Toggle<br>One or More Drop-in Mods"
-okButton = "Okay"
+[js.settings.mods]
+noMatches = "No mods match your search."
+noOptionalMods = "This server has no optional mods."
 
 [js.settings.serverListing]
 mainServer = "Main Server"
@@ -265,16 +271,18 @@ releaseNotesFailed = "Failed to load release notes."
 
 [js.settings.updates]
 portableTitle = "Портативная версия"
-portableDownloadButton = "Скачать свежую версию"
+portableDownloadButton = "Скачать установщик"
 newReleaseTitle = "Доступно обновление"
+promptText = "Доступна версия {version}. Скачать и установить обновление лаунчера?"
 currentVersionTitle = "Текущая версия лаунчера"
 updateErrorTitle = "Не удалось проверить или загрузить обновление"
 downloadingProgress = "Загрузка обновления — {percent}%"
-downloadButton = "Скачать обновление с GitHub"
+downloadButton = "Скачать обновление"
 latestVersionTitle = "Установлена последняя версия"
 checkForUpdatesButton = "Проверить обновления"
 checkingForUpdatesButton = "Проверка обновлений…"
 installNowButton = "Установить обновление"
+closeGameButton = "Закрой Minecraft для установки обновления"
 
 [js.auth.lisyansk.error]
 invalidCredentialsTitle = "Error During Login:<br>Invalid Credentials"

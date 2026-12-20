@@ -36,8 +36,6 @@ win:
   target:
     - target: 'nsis'
       arch: 'x64'
-    - target: 'portable'
-      arch: 'x64'
 
 # Windows Installer Configuration
 nsis:
@@ -45,9 +43,6 @@ nsis:
   perMachine: false
   allowElevation: true
   allowToChangeInstallationDirectory: true
-
-portable:
-  artifactName: 'Lisyansk-Launcher-portable-${version}.${ext}'
 
 # macOS Configuration
 mac:

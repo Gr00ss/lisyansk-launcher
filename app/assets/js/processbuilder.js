@@ -10,6 +10,7 @@ const path                  = require('path')
 
 const ConfigManager            = require('./configmanager')
 const AuthlibInjector          = require('./authlibinjector')
+const trackGameCrash           = require('./gamecrashlog')
 
 const logger = LoggerUtil.getLogger('ProcessBuilder')
 
@@ -95,6 +96,15 @@ class ProcessBuilder {
 
         child.stdout.setEncoding('utf8')
         child.stderr.setEncoding('utf8')
+
+        trackGameCrash(child, {
+            gameDir: this.gameDir,
+            serverId: this.configId,
+            minecraftVersion: this.server.rawServer.minecraftVersion,
+            launcherVersion: this.launcherVersion,
+            accessToken: this.authUser.accessToken,
+            uuid: this.authUser.uuid
+        })
 
         child.stdout.on('data', (data) => {
             data.trim().split('\n').forEach(x => console.log(`\x1b[32m[Minecraft]\x1b[0m ${x}`))

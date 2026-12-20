@@ -43,6 +43,11 @@ const server_online_details   = document.getElementById('serverOnlineDetails')
 const server_status_wrapper   = document.getElementById('server_status_wrapper')
 
 const loggerLanding = LoggerUtil.getLogger('Landing')
+const runningMinecraft = new Set()
+
+function isLauncherGameActive(){
+    return runningMinecraft.size > 0 || !launch_details.hidden
+}
 
 /* Launch Progress Wrapper Functions */
 
@@ -55,6 +60,7 @@ function toggleLaunchArea(loading){
     launch_details.hidden = !loading
     launch_content.hidden = loading
     setLaunchEnabled(ConfigManager.getSelectedServer() != null)
+    if(launcherUpdateState.phase === 'ready') prepareUpdateTab()
 }
 
 /**
@@ -530,8 +536,11 @@ async function dlAsync(login = true) {
         setLaunchDetails(Lang.queryJS('landing.dlAsync.launchingGame'))
 
         let gameProcess
+        let gameLoadTimer
+        let gameLoading = true
 
         const onLoadComplete = () => {
+            gameLoading = false
             toggleLaunchArea(false)
             gameProcess.stdout.removeListener('data', tempListener)
             gameProcess.stderr.removeListener('data', gameErrorListener)
@@ -546,7 +555,7 @@ async function dlAsync(login = true) {
             if(GAME_LAUNCH_REGEX.test(data.trim())){
                 const diff = Date.now()-start
                 if(diff < MIN_LINGER) {
-                    setTimeout(onLoadComplete, MIN_LINGER-diff)
+                    gameLoadTimer ??= setTimeout(onLoadComplete, MIN_LINGER-diff)
                 } else {
                     onLoadComplete()
                 }
@@ -564,6 +573,31 @@ async function dlAsync(login = true) {
         try {
             // Build Minecraft process.
             gameProcess = pb.build()
+            runningMinecraft.add(gameProcess)
+            gameProcess.once('launcher-crash-report', report => {
+                if(getCurrentView() !== VIEWS.landing || document.getElementById('main').inert) return
+                setOverlayContent(
+                    Lang.queryJS('landing.crash.title'),
+                    Lang.queryJS('landing.crash.message'),
+                    Lang.queryJS('landing.crash.openReport')
+                )
+                setOverlayHandler(() => {
+                    shell.showItemInFolder(report)
+                    toggleOverlay(false)
+                })
+                setDismissHandler(null)
+                toggleOverlay(true, true)
+            })
+            gameProcess.once('close', () => {
+                clearTimeout(gameLoadTimer)
+                runningMinecraft.delete(gameProcess)
+                if(gameLoading){
+                    onLoadComplete()
+                } else if(launcherUpdateState.phase === 'ready'){
+                    prepareUpdateTab()
+                }
+                maybePromptLauncherUpdate()
+            })
 
             // Bind listeners to stdout.
             gameProcess.stdout.on('data', tempListener)

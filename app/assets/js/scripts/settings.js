@@ -3,7 +3,6 @@ const os     = require('os')
 const semver = require('semver')
 const launcherVersion = require('../package.json').version
 
-const DropinModUtil  = require('./assets/js/dropinmodutil')
 const SettingsConfig         = require('./assets/js/lisyanskconfig')
 const SettingsMinecrauth     = require('./assets/js/minecrauth')
 const SkinPreview           = require('./assets/js/skinpreview')
@@ -307,7 +306,6 @@ async function fullSettingsSave(){
     saveSettingsValues()
     saveModConfiguration()
     ConfigManager.save()
-    await saveDropinModConfiguration()
 }
 
 function showSettingsSaveError(error, title = 'settings.saveError.title'){
@@ -505,6 +503,35 @@ document.getElementById('settingsGameHeight').addEventListener('keydown', (e) =>
  */
 
 const settingsModsContainer = document.getElementById('settingsModsContainer')
+const settingsOptionalModsSearch = document.getElementById('settingsOptionalModsSearch')
+const settingsOptionalModsList = document.getElementById('settingsOptModsContent')
+const settingsOptionalModsStatus = document.getElementById('settingsOptionalModsStatus')
+
+function filterOptionalMods(){
+    const query = settingsOptionalModsSearch.value.trim().toLowerCase()
+
+    function filterRows(container, parentMatches = false){
+        let visible = false
+        for(const row of container.children){
+            const name = row.querySelector(':scope > .settingsModContent .settingsModName').textContent
+            const matches = !query || parentMatches || name.toLowerCase().includes(query)
+                || row.id.toLowerCase().includes(query)
+            const children = row.querySelector(':scope > .settingsSubModContainer')
+            const matchingChildren = children ? filterRows(children, matches) : false
+            row.hidden = !matches && !matchingChildren
+            visible ||= !row.hidden
+        }
+        return visible
+    }
+
+    const hasMatches = filterRows(settingsOptionalModsList)
+    settingsOptionalModsStatus.hidden = hasMatches
+    settingsOptionalModsStatus.textContent = hasMatches ? '' : Lang.queryJS(
+        settingsOptionalModsList.children.length ? 'settings.mods.noMatches' : 'settings.mods.noOptionalMods'
+    )
+}
+
+settingsOptionalModsSearch.addEventListener('input', filterOptionalMods)
 
 /**
  * Resolve and update the mods on the UI.
@@ -515,7 +542,8 @@ async function resolveModsForUI(){
     const modStr = parseModulesForUI(server?.modules ?? [], false, servConf?.mods ?? {})
 
     document.getElementById('settingsReqModsContent').innerHTML = modStr.reqMods
-    document.getElementById('settingsOptModsContent').innerHTML = modStr.optMods
+    settingsOptionalModsList.innerHTML = modStr.optMods
+    filterOptionalMods()
 }
 
 /**
@@ -525,7 +553,7 @@ async function resolveModsForUI(){
  * @param {boolean} submodules Whether or not we are parsing submodules.
  * @param {Object} servConf The server configuration object for this module level.
  */
-function parseModulesForUI(mdls, submodules, servConf){
+function parseModulesForUI(mdls, submodules, servConf = {}){
 
     let reqMods = ''
     let optMods = ''
@@ -626,7 +654,7 @@ function saveModConfiguration(){
  */
 function _saveModConfiguration(modConf){
     for(let m of Object.entries(modConf)){
-        const tSwitch = settingsModsContainer.querySelector(`[formod='${CSS.escape(m[0])}']:not([dropin])`)
+        const tSwitch = settingsModsContainer.querySelector(`[formod='${CSS.escape(m[0])}']`)
         if(tSwitch != null){
             if(typeof m[1] === 'boolean'){
                 modConf[m[0]] = tSwitch.checked
@@ -641,138 +669,6 @@ function _saveModConfiguration(modConf){
         }
     }
     return modConf
-}
-
-// Drop-in mod elements.
-
-let CACHE_SETTINGS_MODS_DIR
-let CACHE_DROPIN_MODS
-
-/**
- * Resolve any located drop-in mods for this server and
- * populate the results onto the UI.
- */
-async function resolveDropinModsForUI(){
-    const serv = await selectedDistroServer()
-    CACHE_SETTINGS_MODS_DIR = path.join(ConfigManager.getInstanceDirectory(), ConfigManager.getSelectedServer(), 'mods')
-    CACHE_DROPIN_MODS = DropinModUtil.scanForDropinMods(CACHE_SETTINGS_MODS_DIR, serv.rawServer.minecraftVersion)
-
-    let dropinMods = ''
-
-    for(const dropin of CACHE_DROPIN_MODS){
-        dropinMods += `<div id="${dropin.fullName}" class="settingsBaseMod settingsDropinMod" ${!dropin.disabled ? 'enabled' : ''}>
-                    <div class="settingsModContent">
-                        <div class="settingsModMainWrapper">
-                            <div class="settingsModStatus"></div>
-                            <div class="settingsModDetails">
-                                <span class="settingsModName">${dropin.name}</span>
-                                <div class="settingsDropinRemoveWrapper">
-                                    <button class="settingsDropinRemoveButton" remmod="${dropin.fullName}">${Lang.queryJS('settings.dropinMods.removeButton')}</button>
-                                </div>
-                            </div>
-                        </div>
-                        <label class="toggleSwitch">
-                            <input type="checkbox" formod="${dropin.fullName}" dropin ${!dropin.disabled ? 'checked' : ''}>
-                            <span class="toggleSwitchSlider"></span>
-                        </label>
-                    </div>
-                </div>`
-    }
-
-    document.getElementById('settingsDropinModsContent').innerHTML = dropinMods
-}
-
-/**
- * Bind the remove button for each loaded drop-in mod.
- */
-function bindDropinModsRemoveButton(){
-    const sEls = settingsModsContainer.querySelectorAll('[remmod]')
-    Array.from(sEls).map((v, index, arr) => {
-        v.onclick = async () => {
-            const fullName = v.getAttribute('remmod')
-            const res = await DropinModUtil.deleteDropinMod(CACHE_SETTINGS_MODS_DIR, fullName)
-            if(res){
-                document.getElementById(fullName).remove()
-            } else {
-                setOverlayContent(
-                    Lang.queryJS('settings.dropinMods.deleteFailedTitle', { fullName }),
-                    Lang.queryJS('settings.dropinMods.deleteFailedMessage'),
-                    Lang.queryJS('settings.dropinMods.okButton')
-                )
-                setOverlayHandler(null)
-                toggleOverlay(true)
-            }
-        }
-    })
-}
-
-/**
- * Bind functionality to the file system button for the selected
- * server configuration.
- */
-function bindDropinModFileSystemButton(){
-    const fsBtn = document.getElementById('settingsDropinFileSystemButton')
-    fsBtn.onclick = () => {
-        DropinModUtil.validateDir(CACHE_SETTINGS_MODS_DIR)
-        shell.openPath(CACHE_SETTINGS_MODS_DIR)
-    }
-    fsBtn.ondragenter = e => {
-        e.dataTransfer.dropEffect = 'move'
-        fsBtn.setAttribute('drag', '')
-        e.preventDefault()
-    }
-    fsBtn.ondragover = e => {
-        e.preventDefault()
-    }
-    fsBtn.ondragleave = e => {
-        fsBtn.removeAttribute('drag')
-    }
-
-    fsBtn.ondrop = async e => {
-        fsBtn.removeAttribute('drag')
-        e.preventDefault()
-
-        DropinModUtil.addDropinMods(e.dataTransfer.files, CACHE_SETTINGS_MODS_DIR)
-        await reloadDropinMods()
-    }
-}
-
-/**
- * Save drop-in mod states. Enabling and disabling is just a matter
- * of adding/removing the .disabled extension.
- */
-async function saveDropinModConfiguration(){
-    for(const dropin of CACHE_DROPIN_MODS ?? []){
-        const dropinUI = document.getElementById(dropin.fullName)
-        if(dropinUI != null){
-            const dropinUIEnabled = dropinUI.hasAttribute('enabled')
-            if(DropinModUtil.isDropinModEnabled(dropin.fullName) != dropinUIEnabled){
-                const newName = await DropinModUtil.toggleDropinMod(CACHE_SETTINGS_MODS_DIR, dropin.fullName, dropinUIEnabled)
-                dropin.fullName = newName
-                dropin.disabled = !dropinUIEnabled
-                dropinUI.id = newName
-                dropinUI.querySelector('[formod]').setAttribute('formod', newName)
-                dropinUI.querySelector('[remmod]').setAttribute('remmod', newName)
-            }
-        }
-    }
-}
-
-// Refresh the drop-in mods when F5 is pressed.
-// Only active on the mods tab.
-document.addEventListener('keydown', async (e) => {
-    if(getCurrentView() === VIEWS.settings && selectedSettingsTab === 'settingsTabMods' && !isOverlayVisible() && !settingsSaveInProgress){
-        if(e.key === 'F5'){
-            await reloadDropinMods()
-        }
-    }
-})
-
-async function reloadDropinMods(){
-    await resolveDropinModsForUI()
-    bindDropinModsRemoveButton()
-    bindDropinModFileSystemButton()
-    bindModsToggleSwitch()
 }
 
 // Server status bar functions.
@@ -833,9 +729,6 @@ Array.from(document.getElementsByClassName('settingsSwitchServerButton')).forEac
  */
 async function prepareModsTab(first){
     await resolveModsForUI()
-    await resolveDropinModsForUI()
-    bindDropinModsRemoveButton()
-    bindDropinModFileSystemButton()
     bindModsToggleSwitch()
     await loadSelectedServerOnModsTab()
 }
@@ -1228,15 +1121,13 @@ function populateSettingsUpdateInformation(state){
             settingsUpdateButtonStatus(Lang.queryJS('settings.updates.downloadingProgress', { percent }), true)
             break
         case 'ready':
-            settingsUpdateButtonStatus(Lang.queryJS('settings.updates.installNowButton'), false, () => {
-                ipcRenderer.send('autoUpdateAction', 'installUpdateNow')
+            settingsUpdateButtonStatus(Lang.queryJS(isLauncherGameActive() ? 'settings.updates.closeGameButton'
+                : 'settings.updates.installNowButton'), isLauncherGameActive(), () => {
+                if(!isLauncherGameActive()) ipcRenderer.send('autoUpdateAction', 'installUpdateNow')
             })
             break
         case 'available':
-            settingsUpdateButtonStatus(Lang.queryJS('settings.updates.downloadButton'), false, () => {
-                const arch = process.arch === 'arm64' ? 'arm64' : 'x64'
-                shell.openExternal(`https://github.com/${SettingsConfig.GITHUB_REPO}/releases/download/v${info.version}/Lisyansk-Launcher-setup-${info.version}-${arch}.dmg`)
-            })
+            settingsUpdateButtonStatus(Lang.queryJS('settings.updates.downloadButton'), false, () => requestLauncherUpdate(info))
             break
         default:
             settingsUpdateButtonStatus(Lang.queryJS('settings.updates.checkForUpdatesButton'), isDev, () => {

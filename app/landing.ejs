@@ -63,5 +63,15 @@
             <img src="assets/images/backgrounds/6.jpg" alt="<%= lang('landing.worldPreview') %>">
         </div>
     </div>
+    <dialog id="launcherUpdateDialog" class="launcherDialog" aria-labelledby="launcherUpdatePromptTitle" aria-describedby="launcherUpdatePromptText">
+        <form method="dialog">
+            <h2 id="launcherUpdatePromptTitle"><%= lang('landing.updates.title') %></h2>
+            <p id="launcherUpdatePromptText"></p>
+            <div class="launcherUpdateDialogActions">
+                <button class="ui-glass" value="later" autofocus><%= lang('landing.updates.later') %></button>
+                <button class="ui-glass ui-primary" value="install"><%= lang('landing.updates.install') %></button>
+            </div>
+        </form>
+    </dialog>
     <script src="./assets/js/scripts/landing.js"></script>
 </div>

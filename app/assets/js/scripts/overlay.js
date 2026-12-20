@@ -92,7 +92,7 @@ function toggleOverlay(toggleState, dismissable = false, content = 'overlayConte
         const initialFocus = dialog.querySelector('button[selected]') ?? dialog.querySelector('.overlayKeybindEnter')
         initialFocus?.focus({ preventScroll: true })
     } else {
-        $('#overlayContainer').stop(true, true).fadeOut(250)
+        $('#overlayContainer').stop(true, true).fadeOut(250, maybePromptLauncherUpdate)
     }
 }
 

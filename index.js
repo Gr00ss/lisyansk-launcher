@@ -2,13 +2,12 @@ const remoteMain = require('@electron/remote/main')
 remoteMain.initialize()
 
 // Requirements
-const { app, BrowserWindow, ipcMain, Menu, shell } = require('electron')
+const { app, BrowserWindow, ipcMain, Menu } = require('electron')
 const autoUpdater                       = require('electron-updater').autoUpdater
 const ejse                              = require('ejs-electron')
 const isDev                             = require('./app/assets/js/isdev')
 const path                              = require('path')
 const { pathToFileURL }                 = require('url')
-const { SHELL_OPCODE }                  = require('./app/assets/js/ipcconstants')
 const LangLoader                        = require('./app/assets/js/langloader')
 const isPortable                        = process.platform === 'win32' && Boolean(process.env.PORTABLE_EXECUTABLE_FILE)
 
@@ -45,15 +44,12 @@ function startAutoUpdates() {
     if(!updatesEnabled || autoUpdatesStarted) return
     autoUpdatesStarted = true
 
-    autoUpdater.autoDownload = process.platform !== 'darwin'
-    autoUpdater.autoInstallOnAppQuit = autoUpdater.autoDownload
+    autoUpdater.autoDownload = false
+    autoUpdater.autoInstallOnAppQuit = false
     autoUpdater.allowDowngrade = false
     autoUpdater.disableWebInstaller = true
     autoUpdater.on('checking-for-update', () => setUpdateState('checking'))
-    autoUpdater.on('update-available', (info) => {
-        const phase = autoUpdater.autoDownload ? 'downloading' : 'available'
-        setUpdateState(phase, { info, percent: 0 })
-    })
+    autoUpdater.on('update-available', info => setUpdateState('available', { info }))
     autoUpdater.on('download-progress', ({ percent }) => {
         const progress = Math.floor(percent)
         if(updateState.phase === 'downloading' && progress !== updateState.percent){
@@ -79,6 +75,14 @@ ipcMain.on('autoUpdateAction', (event, arg) => {
             if(autoUpdatesStarted) checkForLauncherUpdate()
             else startAutoUpdates()
             break
+        case 'downloadUpdate':
+            if(updateState.phase === 'available' && process.platform !== 'darwin'){
+                setUpdateState('downloading', { info: updateState.info, percent: 0 })
+                autoUpdater.downloadUpdate().catch(error => {
+                    if(updateState.phase !== 'error') showUpdateError(error)
+                })
+            }
+            break
         case 'installUpdateNow':
             if(updateState.phase === 'ready') autoUpdater.quitAndInstall()
             break
@@ -90,21 +94,6 @@ ipcMain.on('autoUpdateAction', (event, arg) => {
 // Redirect distribution index event from preloader to renderer.
 ipcMain.on('distributionIndexDone', (event, res) => {
     event.sender.send('distributionIndexDone', res)
-})
-
-// Handle trash item.
-ipcMain.handle(SHELL_OPCODE.TRASH_ITEM, async (event, ...args) => {
-    try {
-        await shell.trashItem(args[0])
-        return {
-            result: true
-        }
-    } catch(error) {
-        return {
-            result: false,
-            error: error
-        }
-    }
 })
 
 // Disable hardware acceleration.

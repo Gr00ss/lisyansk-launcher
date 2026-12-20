@@ -62,17 +62,9 @@ jobs:
           curl -fsSL -o client/authlib-injector.jar \
             https://github.com/yushijinhun/authlib-injector/releases/download/v1.2.8/authlib-injector-1.2.8.jar
           node -e "const fs = require('node:fs'); const crypto = require('node:crypto'); const actual = crypto.createHash('sha256').update(fs.readFileSync('client/authlib-injector.jar')).digest('hex'); if (actual !== require('./app/assets/js/lisyanskconfig').AUTHLIB_INJECTOR_JAR_SHA256) throw Error('authlib-injector checksum mismatch')"
-      - name: Build Windows installer and portable executable
+      - name: Build Windows installer
         if: steps.release.outputs.skip == 'false'
         run: npm run dist:win -- --publish never
-      - name: Archive the portable executable
-        if: steps.release.outputs.skip == 'false'
-        env:
-          RELEASE_VERSION: ${{ steps.release.outputs.version }}
-        shell: pwsh
-        run: |
-          $portable = "dist/Lisyansk-Launcher-portable-$env:RELEASE_VERSION"
-          Compress-Archive -LiteralPath "$portable.exe" -DestinationPath "$portable.zip"
       - name: Publish the Windows release
         if: steps.release.outputs.skip == 'false'
         env:
@@ -90,7 +82,7 @@ jobs:
           fi
 
           installer="dist/Lisyansk-Launcher-setup-$RELEASE_VERSION.exe"
-          assets=("$installer" "dist/Lisyansk-Launcher-portable-$RELEASE_VERSION.zip" "dist/latest.yml" "$installer.blockmap")
+          assets=("$installer" "dist/latest.yml" "$installer.blockmap")
           for asset in "${assets[@]}"; do
             [[ -s "$asset" ]] || { echo "Missing or empty artifact: $asset" >&2; exit 1; }
           done

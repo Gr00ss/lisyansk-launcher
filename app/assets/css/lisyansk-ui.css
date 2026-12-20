@@ -616,7 +616,7 @@
     font-weight: 400;
     line-height: 1.45;
 }
-.settingsTab :is(a, .settingsDropinRemoveButton) {
+.settingsTab a {
     color: var(--li-accent);
 }
 #settingsContainer :is(.settingsFieldContainer, #settingsGameResolutionContainer, #settingsMemoryContainer, .settingsFileSelContainer, #settingsJVMOptsContainer, .settingsSelServContainer, #settingsModsContainer, #settingsAboutCurrentContainer, #settingsUpdateStatusContainer, .settingsChangelogContainer) {
@@ -737,7 +737,8 @@
 #settingsSkinUploadStatus:empty {
     display: none;
 }
-#settingsSkinDialog {
+#settingsSkinDialog,
+.launcherDialog {
     box-sizing: border-box;
     width: min(390px, calc(100vw - 32px));
     max-height: calc(100vh - 32px);
@@ -747,7 +748,8 @@
     background: var(--li-panel);
     color: var(--li-text);
 }
-#settingsSkinDialog::backdrop {
+#settingsSkinDialog::backdrop,
+.launcherDialog::backdrop {
     background: rgba(15, 11, 9, 0.65);
     backdrop-filter: blur(5px);
 }
@@ -775,11 +777,36 @@
     background: #2a211d;
     color: var(--li-text);
 }
-.settingsSkinDialogActions {
+.settingsSkinDialogActions,
+.launcherUpdateDialogActions {
     display: flex;
     justify-content: flex-end;
     flex-wrap: wrap;
     gap: 8px;
+}
+.launcherDialog h2 {
+    margin: 0;
+}
+.launcherUpdateDialogActions > button {
+    padding: 8px 14px;
+}
+#settingsOptionalModsSearch {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 36px;
+    margin-bottom: 10px;
+    padding: 8px 12px;
+    border: 1px solid var(--li-border);
+    border-radius: var(--li-control-radius);
+    background: rgba(0, 0, 0, 0.2);
+    color: var(--li-text);
+    font: inherit;
+}
+#settingsOptionalModsStatus {
+    color: var(--li-muted);
+}
+#settingsOptModsContent .settingsBaseMod[hidden] {
+    display: none;
 }
 #settingsReqModsContainer > summary {
     display: flex;
