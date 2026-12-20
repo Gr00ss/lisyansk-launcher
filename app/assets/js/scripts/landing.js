@@ -25,6 +25,7 @@ const ProcessBuilder          = require('./assets/js/processbuilder')
 const ClientImage             = require('./assets/js/clientimage')
 const LandingConfig                   = require('./assets/js/lisyanskconfig')
 const AuthlibInjector          = require('./assets/js/authlibinjector')
+const { ensureServerListed }   = require('./assets/js/serverlist')
 
 // Launch Elements
 const launch_content          = document.getElementById('launch_content')
@@ -571,6 +572,12 @@ async function dlAsync(login = true) {
         }
 
         try {
+            const listedServer = LandingConfig.getServer(pb.configId)
+            if (listedServer) {
+                await ensureServerListed(pb.gameDir, listedServer).catch(error => {
+                    loggerLaunchSuite.warn('Could not update the Minecraft server list.', error.message)
+                })
+            }
             // Build Minecraft process.
             gameProcess = pb.build()
             runningMinecraft.add(gameProcess)
