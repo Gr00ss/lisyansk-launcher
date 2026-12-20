@@ -397,17 +397,16 @@ async function dlAsync(login = true) {
 
     setLaunchDetails(Lang.queryJS('landing.dlAsync.loadingServerInfo'))
 
-    // The whole client image is delivered as one immutable unit. Seed it from
-    // the installer and apply a newer image (if published) before loading the
-    // distribution index, so a new index is used on this very launch.
+    const selectedServer = ConfigManager.getSelectedServer() || LandingConfig.SERVERS[0].id
+    let profile
     try {
         setLaunchDetails(Lang.queryJS('landing.clientImage.checking'))
-        await ClientImage.ensureCurrent((text, percent) => {
+        profile = await ClientImage.ensureCurrent((text, percent) => {
             setLaunchDetails(text)
             if (typeof percent === 'number') {
                 setLaunchPercentage(percent)
             }
-        })
+        }, selectedServer, !DistroAPI.isDevMode())
     } catch (err) {
         loggerLaunchSuite.error('Unable to prepare the client image.', err)
         showLaunchFailure(
@@ -421,7 +420,7 @@ async function dlAsync(login = true) {
 
     try {
         setLaunchDetails(Lang.queryJS('landing.dlAsync.loadingServerInfo'))
-        distro = await DistroAPI.refreshDistributionOrFallback()
+        distro = profile ? DistroAPI.pinnedDistribution(profile.distribution) : await DistroAPI.refreshDistributionOrFallback()
         onDistroRefresh(distro)
     } catch(err) {
         loggerLaunchSuite.error('Unable to refresh distribution index.', err)
@@ -429,7 +428,7 @@ async function dlAsync(login = true) {
         return
     }
 
-    const serv = resolveDistroServer(distro)
+    const serv = resolveDistroServer(distro, selectedServer)
 
     if(login) {
         if(ConfigManager.getSelectedAccount() == null){
@@ -445,7 +444,7 @@ async function dlAsync(login = true) {
     const fullRepairModule = new FullRepair(
         ConfigManager.getCommonDirectory(),
         ConfigManager.getInstanceDirectory(),
-        ConfigManager.getLauncherDirectory(),
+        profile?.launcherDirectory || ConfigManager.getLauncherDirectory(),
         serv.rawServer.id,
         DistroAPI.isDevMode()
     )
@@ -532,7 +531,8 @@ async function dlAsync(login = true) {
             return
         }
 
-        let pb = new ProcessBuilder(serv, versionData, modLoaderData, authUser, remote.app.getVersion(), injectorJar)
+        let pb = new ProcessBuilder(serv, versionData, modLoaderData, authUser, remote.app.getVersion(), injectorJar,
+            profile || { serverId: selectedServer })
         setLaunchDetails(Lang.queryJS('landing.dlAsync.launchingGame'))
 
         let gameProcess

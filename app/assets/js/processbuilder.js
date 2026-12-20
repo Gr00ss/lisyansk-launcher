@@ -25,8 +25,9 @@ const logger = LoggerUtil.getLogger('ProcessBuilder')
  */
 class ProcessBuilder {
 
-    constructor(distroServer, vanillaManifest, modManifest, authUser, launcherVersion, authlibInjectorJar = null){
-        this.configId = ConfigManager.getSelectedServer() || distroServer.rawServer.id
+    constructor(distroServer, vanillaManifest, modManifest, authUser, launcherVersion, authlibInjectorJar = null, profile = null){
+        this.configId = profile?.serverId || ConfigManager.getSelectedServer() || distroServer.rawServer.id
+        this.managedDefaults = new Set((profile?.defaults ?? []).map(({ name }) => 'config/' + name.normalize('NFC').toLowerCase()))
         this.gameDir = path.join(ConfigManager.getInstanceDirectory(), this.configId)
         this.commonDir = ConfigManager.getCommonDirectory()
         this.server = distroServer
@@ -52,7 +53,10 @@ class ProcessBuilder {
         fs.ensureDirSync(this.gameDir)
         const instanceDefaults = path.join(this.commonDir, 'instance-defaults')
         if(fs.existsSync(instanceDefaults)){
-            fs.copySync(instanceDefaults, this.gameDir, { overwrite: false })
+            fs.copySync(instanceDefaults, this.gameDir, {
+                overwrite: false,
+                filter: file => !this.managedDefaults.has(path.relative(instanceDefaults, file).split(path.sep).join('/').normalize('NFC').toLowerCase())
+            })
         }
         const tempNativePath = path.join(os.tmpdir(), ConfigManager.getTempNativeFolder(), crypto.pseudoRandomBytes(16).toString('hex'))
         process.throwDeprecation = true

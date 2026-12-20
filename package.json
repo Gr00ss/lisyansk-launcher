@@ -17,7 +17,8 @@
     "dist:win": "npm run dist -- -w",
     "dist:mac": "npm run dist -- -m",
     "dist:linux": "npm run dist -- -l",
-    "lint": "eslint ."
+    "lint": "eslint .",
+    "test": "node --test"
   },
   "engines": {
     "node": "22.x.x"
@@ -37,7 +38,8 @@
     "jquery": "^3.7.1",
     "lodash.merge": "^4.6.2",
     "semver": "^7.7.3",
-    "toml": "^3.0.0"
+    "toml": "^3.0.0",
+    "yauzl": "3.4.0"
   },
   "devDependencies": {
     "@eslint/js": "^9.39.2",

@@ -1,4 +1,4 @@
-const { DistributionAPI } = require('helios-core/common')
+const { DistributionAPI, HeliosDistribution } = require('helios-core/common')
 const fs                   = require('fs-extra')
 const path                 = require('path')
 
@@ -60,6 +60,10 @@ async function resolveGameVersions(distribution){
 }
 
 class LisyanskDistributionAPI extends DistributionAPI {
+    pinnedDistribution(distribution){
+        return new HeliosDistribution(distribution, this.commonDir, this.instanceDir)
+    }
+
     async pullRemote(){
         const response = await super.pullRemote()
         return { ...response, data: await resolveGameVersions(response.data) }
