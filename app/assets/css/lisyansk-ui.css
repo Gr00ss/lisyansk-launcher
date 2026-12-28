@@ -808,11 +808,19 @@
     color: var(--li-text);
     font: inherit;
 }
-#settingsOptionalModsStatus {
+#settingsOptionalModsStatus,
+#settingsLocalModsError {
     color: var(--li-muted);
 }
 #settingsOptModsContent .settingsBaseMod[hidden] {
     display: none;
+}
+[data-local-mod] .settingsModMainWrapper {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+[data-local-mod] .toggleSwitch {
+    flex-shrink: 0;
 }
 #settingsReqModsContainer > summary {
     display: flex;

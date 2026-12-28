@@ -135,8 +135,26 @@
                     <div class="settingsModsHeader"><%- lang('settings.optionalMods') %></div>
                     <input type="search" id="settingsOptionalModsSearch" aria-label="<%= lang('settings.optionalModsSearch') %>"
                         placeholder="<%= lang('settings.optionalModsSearch') %>" aria-controls="settingsOptModsContent" autocomplete="off">
+                    <p id="settingsLocalModsError" role="status" hidden></p>
                     <p id="settingsOptionalModsStatus" role="status" hidden></p>
                     <div id="settingsOptModsContent"></div>
+                    <template id="settingsLocalModTemplate">
+                        <div class="settingsBaseMod settingsMod" data-local-mod>
+                            <div class="settingsModContent">
+                                <div class="settingsModMainWrapper">
+                                    <div class="settingsModStatus"></div>
+                                    <div class="settingsModDetails">
+                                        <span class="settingsModName"></span>
+                                        <span class="settingsModVersion"><%= lang('settings.localMod') %></span>
+                                    </div>
+                                </div>
+                                <label class="toggleSwitch">
+                                    <input type="checkbox">
+                                    <span class="toggleSwitchSlider"></span>
+                                </label>
+                            </div>
+                        </div>
+                    </template>
                 </div>
                 <details id="settingsReqModsContainer">
                     <summary class="settingsModsHeader"><%- lang('settings.requiredMods') %></summary>

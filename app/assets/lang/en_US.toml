@@ -79,6 +79,7 @@ switchServerButton = "Switch"
 requiredMods = "Required Mods"
 optionalMods = "Optional Mods"
 optionalModsSearch = "Search optional mods"
+localMod = "Local mod"
 openModsFolder = "Open Folder"
 tabJavaHeaderText = "Java Settings"
 tabJavaHeaderDesc = "Manage the Java configuration (advanced)."
@@ -255,6 +256,9 @@ profileUnavailable = "Сервер не нашёл профиль или мар�
 uploadFailed = "Не удалось загрузить скин. Попробуй ещё раз."
 
 [js.settings.mods]
+listLocalModsError = "Could not read the selected server’s mods folder."
+toggleLocalModErrorTitle = "Could not change the local mod"
+toggleLocalModErrorDetails = "Check that the file is available and that its other version does not already exist. Close Minecraft if it is using the file."
 openFolderErrorTitle = "Could not open the mods folder"
 openFolderErrorDetails = "Check that the launcher can access the selected server’s instance folder."
 noMatches = "No mods match your search."

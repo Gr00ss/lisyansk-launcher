@@ -7,6 +7,7 @@ const launcherVersion = require('../package.json').version
 const SettingsConfig         = require('./assets/js/lisyanskconfig')
 const SettingsMinecrauth     = require('./assets/js/minecrauth')
 const SkinPreview           = require('./assets/js/skinpreview')
+const { listLocalMods, setLocalModEnabled } = require('./assets/js/localmods')
 
 /**
  * Distribution entry for the selected Lisyansk server.
@@ -260,6 +261,7 @@ function settingsNavItemListener(ele, fade = true){
     ele.setAttribute('aria-current', 'true')
     let prevTab = selectedSettingsTab
     selectedSettingsTab = ele.getAttribute('rSc')
+    if(selectedSettingsTab === 'settingsTabMods') refreshLocalMods()
 
     document.getElementById(prevTab).onscroll = null
     document.getElementById(selectedSettingsTab).onscroll = settingsTabScrollListener
@@ -507,11 +509,16 @@ const settingsModsContainer = document.getElementById('settingsModsContainer')
 const settingsOptionalModsSearch = document.getElementById('settingsOptionalModsSearch')
 const settingsOptionalModsList = document.getElementById('settingsOptModsContent')
 const settingsOptionalModsStatus = document.getElementById('settingsOptionalModsStatus')
+const settingsLocalModsError = document.getElementById('settingsLocalModsError')
+const settingsLocalModTemplate = document.getElementById('settingsLocalModTemplate')
+
+function selectedModsDirectory(){
+    const server = SettingsConfig.getServer(ConfigManager.getSelectedServer())
+    return path.join(ConfigManager.getInstanceDirectory(), server?.id ?? SettingsConfig.DEFAULT_SERVER_ID, 'mods')
+}
 
 document.getElementById('settingsOpenModsFolder').addEventListener('click', async () => {
-    const server = SettingsConfig.getServer(ConfigManager.getSelectedServer())
-    const modsDir = path.join(ConfigManager.getInstanceDirectory(), server?.id ?? SettingsConfig.DEFAULT_SERVER_ID, 'mods')
-
+    const modsDir = selectedModsDirectory()
     try {
         await ensureDir(modsDir)
         const error = await shell.openPath(modsDir)
@@ -525,6 +532,62 @@ document.getElementById('settingsOpenModsFolder').addEventListener('click', asyn
         )
         setOverlayHandler(null)
         toggleOverlay(true)
+    }
+})
+
+function createLocalModRow(directory, mod){
+    const row = settingsLocalModTemplate.content.firstElementChild.cloneNode(true)
+    const toggle = row.querySelector('input')
+    row.querySelector('.settingsModName').textContent = mod.name
+    toggle.setAttribute('aria-label', mod.name)
+    toggle.checked = mod.enabled
+    row.toggleAttribute('enabled', mod.enabled)
+
+    toggle.addEventListener('change', async () => {
+        toggle.disabled = true
+        try {
+            mod = await setLocalModEnabled(directory, mod, toggle.checked)
+            row.toggleAttribute('enabled', mod.enabled)
+        } catch (error) {
+            toggle.checked = mod.enabled
+            settingsLogger.error('Unable to toggle a local mod.', error)
+            setOverlayContent(
+                Lang.queryJS('settings.mods.toggleLocalModErrorTitle'),
+                Lang.queryJS('settings.mods.toggleLocalModErrorDetails'),
+                Lang.queryJS('landing.launch.okay')
+            )
+            setOverlayHandler(null)
+            toggleOverlay(true)
+        } finally {
+            toggle.disabled = false
+        }
+    })
+    return row
+}
+
+let localModsRefresh = 0
+
+async function refreshLocalMods(){
+    const directory = selectedModsDirectory()
+    const request = ++localModsRefresh
+    let mods
+    try {
+        mods = await listLocalMods(directory)
+    } catch (error) {
+        settingsLogger.error('Unable to list local mods.', error)
+    }
+    if(request !== localModsRefresh || directory !== selectedModsDirectory()) return
+
+    settingsLocalModsError.hidden = mods != null
+    settingsLocalModsError.textContent = mods ? '' : Lang.queryJS('settings.mods.listLocalModsError')
+    settingsOptionalModsList.querySelectorAll('[data-local-mod]').forEach(row => row.remove())
+    settingsOptionalModsList.append(...(mods ?? []).map(mod => createLocalModRow(directory, mod)))
+    filterOptionalMods()
+}
+
+window.addEventListener('focus', () => {
+    if(getCurrentView() === VIEWS.settings && selectedSettingsTab === 'settingsTabMods'){
+        refreshLocalMods()
     }
 })
 
@@ -546,8 +609,8 @@ function filterOptionalMods(){
     }
 
     const hasMatches = filterRows(settingsOptionalModsList)
-    settingsOptionalModsStatus.hidden = hasMatches
-    settingsOptionalModsStatus.textContent = hasMatches ? '' : Lang.queryJS(
+    settingsOptionalModsStatus.hidden = hasMatches || !settingsLocalModsError.hidden
+    settingsOptionalModsStatus.textContent = settingsOptionalModsStatus.hidden ? '' : Lang.queryJS(
         settingsOptionalModsList.children.length ? 'settings.mods.noMatches' : 'settings.mods.noOptionalMods'
     )
 }
@@ -564,7 +627,7 @@ async function resolveModsForUI(){
 
     document.getElementById('settingsReqModsContent').innerHTML = modStr.reqMods
     settingsOptionalModsList.innerHTML = modStr.optMods
-    filterOptionalMods()
+    await refreshLocalMods()
 }
 
 /**
@@ -624,7 +687,7 @@ function parseModulesForUI(mdls, submodules, servConf = {}){
                         </label>
                     </div>
                     ${mdl.subModules.length > 0 ? `<div class="settingsSubModContainer">
-                        ${Object.values(parseModulesForUI(mdl.subModules, true, conf.mods)).join('')}
+                        ${Object.values(parseModulesForUI(mdl.subModules, true, conf?.mods)).join('')}
                     </div>` : ''}
                 </div>`
 
