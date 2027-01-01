@@ -4,12 +4,11 @@
  * Single authentication path: Lisyansk minecrauth.
  */
 const validUsername = /^[a-zA-Z0-9_]{1,16}$/
-const basicEmail    = /^\S+@\S+\.\S+$/
 
 // Login Elements
 const loginCancelContainer  = document.getElementById('loginCancelContainer')
 const loginCancelButton     = document.getElementById('loginCancelButton')
-const loginEmailError       = document.getElementById('loginEmailError')
+const loginNameError       = document.getElementById('loginNameError')
 const loginUsername         = document.getElementById('loginUsername')
 const loginPasswordError    = document.getElementById('loginPasswordError')
 const loginPassword         = document.getElementById('loginPassword')
@@ -36,7 +35,7 @@ function setLoginError(input, element, message){
  */
 function isUsernameValid(){
     const value = loginUsername.value.trim()
-    return basicEmail.test(value) || validUsername.test(value)
+    return validUsername.test(value)
 }
 
 function updateLoginButton(){
@@ -45,7 +44,7 @@ function updateLoginButton(){
 
 function validateLoginUsername(){
     const errorKey = loginUsername.value.trim() ? 'login.error.invalidValue' : 'login.error.requiredValue'
-    setLoginError(loginUsername, loginEmailError, isUsernameValid() ? '' : Lang.queryJS(errorKey))
+    setLoginError(loginUsername, loginNameError, isUsernameValid() ? '' : Lang.queryJS(errorKey))
     updateLoginButton()
 }
 
@@ -57,7 +56,7 @@ loginPassword.addEventListener('focusout', () => {
 
 loginUsername.addEventListener('input', () => {
     if(isUsernameValid()){
-        setLoginError(loginUsername, loginEmailError, '')
+        setLoginError(loginUsername, loginNameError, '')
     }
     updateLoginButton()
 })
@@ -85,7 +84,7 @@ function formDisabled(v){
 function resetLoginFields(){
     loginUsername.value = ''
     loginPassword.value = ''
-    setLoginError(loginUsername, loginEmailError, '')
+    setLoginError(loginUsername, loginNameError, '')
     setLoginError(loginPassword, loginPasswordError, '')
     updateLoginButton()
 }
@@ -113,16 +112,6 @@ loginCancelButton.onclick = () => {
     })
 }
 
-/**
- * The user enters only the local part (e.g. "revenant"). The domain is added
- * automatically; a full email typed by hand is left as-is.
- */
-function normalizeUsername(value) {
-    const trimmed = value.trim()
-    if (!trimmed || trimmed.includes('@')) return trimmed
-    return `${trimmed}@lisyansk.xyz`
-}
-
 loginForm.addEventListener('submit', event => {
     event.preventDefault()
     if(submitting || !isUsernameValid() || !loginPassword.value){
@@ -131,7 +120,7 @@ loginForm.addEventListener('submit', event => {
     formDisabled(true)
     setLoginState('loggingIn')
 
-    AuthManager.addLisyanskAccount(normalizeUsername(loginUsername.value), loginPassword.value).then((value) => {
+    AuthManager.addLisyanskAccount(loginUsername.value.trim(), loginPassword.value).then((value) => {
         updateSelectedAccount(value)
         setLoginState('success')
         setTimeout(() => {

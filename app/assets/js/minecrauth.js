@@ -5,6 +5,7 @@
  * No Mojang or Microsoft authentication paths exist in this launcher.
  */
 const got = require('got')
+const { loginRequest } = require('./loginrequest')
 const crypto = require('crypto')
 const { LoggerUtil } = require('helios-core')
 const Config = require('./lisyanskconfig')
@@ -86,7 +87,7 @@ function makeError(res) {
 }
 
 function networkError(err) {
-    log.error('Unable to reach minecrauth', err)
+    log.error('Unable to reach minecrauth', err?.code)
     return {
         displayable: true,
         kind: 'unreachable',
@@ -174,14 +175,12 @@ exports.uploadSkin = async function (uuid, accessToken, png, model) {
  */
 exports.authenticate = async function (username, password, clientToken) {
     try {
-        const res = await client.post(Config.AUTH_ENDPOINTS.authenticate.replace(/^\//, ''), {
-            json: {
-                agent: { name: 'Minecraft', version: 1 },
-                username,
-                password,
-                clientToken: clientToken || exports.newClientToken(),
-                requestUser: true
-            }
+        const res = await loginRequest(client, Config, {
+            agent: { name: 'Minecraft', version: 1 },
+            username,
+            password,
+            clientToken: clientToken || exports.newClientToken(),
+            requestUser: true
         })
 
         if (res.statusCode < 200 || res.statusCode >= 300) {

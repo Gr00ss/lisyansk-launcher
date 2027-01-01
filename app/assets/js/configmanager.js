@@ -153,6 +153,10 @@ exports.load = function(){
         const supported = Object.entries(config.authenticationDatabase || {})
             .filter(([, account]) => account?.type === 'lisyansk')
         const selected = supported.find(([uuid]) => uuid === config.selectedAccount) ?? supported[0]
+        // Older versions saved the internal identifier in the selected account.
+        if (typeof selected?.[1]?.username === 'string') {
+            selected[1].username = selected[1].username.split('@')[0]
+        }
         config.selectedAccount = selected?.[0] ?? null
         config.authenticationDatabase = selected ? Object.fromEntries([selected]) : {}
         delete config.settings.launcher.allowPrerelease

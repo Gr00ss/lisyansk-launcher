@@ -30,7 +30,7 @@ install = "Установить"
 [ejs.login]
 loginCancelText = "Cancel"
 loginSubheader = "Sign in to Lisyansk"
-loginEmailLabel = "Username or email"
+loginNameLabel = "Login"
 loginPasswordLabel = "Password"
 loginRememberMeText = "Remember me"
 loginButtonText = "Sign in"
@@ -135,7 +135,7 @@ success = "Signed in"
 tryAgain = "Try Again"
 
 [js.login.error]
-invalidValue = "Enter a valid username or email"
+invalidValue = "Enter your login using letters, numbers or underscores"
 requiredValue = "Required"
 
 [js.login.error.unknown]

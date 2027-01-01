@@ -315,9 +315,7 @@ async function validateSelectedAccount(){
         Lang.queryJS('uibinder.validateAccount.loginButton')
     )
     setOverlayHandler(() => {
-        // Pre-populate only the local part; the domain is added on login.
-        const shortName = (selectedAcc.username || '').split('@')[0]
-        document.getElementById('loginUsername').value = shortName
+        document.getElementById('loginUsername').value = selectedAcc.username || ''
         validateLoginUsername()
         loginViewOnSuccess = getCurrentView()
         loginViewOnCancel = getCurrentView()
