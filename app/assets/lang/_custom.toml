@@ -9,5 +9,5 @@ supportLink = "https://github.com/Gr00ss/lisyansk-launcher/issues"
 
 [ejs.welcome]
 welcomeHeader = "Добро пожаловать в Лисянск"
-welcomeDescription = "Мы всегда рады видеть вас в своих рядах"
-welcomeDescCTA = "Чтобы продолжить, авторизуйтесь в ваш аккаунт"
+welcomeDescription = "Рады видеть тебя в Лисянске!"
+welcomeDescCTA = "Войди в аккаунт, чтобы продолжить."

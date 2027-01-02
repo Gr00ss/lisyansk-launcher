@@ -144,14 +144,14 @@ function createMenu(){
 
         // Extend default included application menu to continue support for quit keyboard shortcut
         let applicationSubMenu = {
-            label: 'Application',
+            label: 'Лаунчер',
             submenu: [{
-                label: 'About Application',
+                label: 'О лаунчере',
                 selector: 'orderFrontStandardAboutPanel:'
             }, {
                 type: 'separator'
             }, {
-                label: 'Quit',
+                label: 'Выйти',
                 accelerator: 'Command+Q',
                 click: () => {
                     app.quit()
@@ -161,31 +161,31 @@ function createMenu(){
 
         // New edit menu adds support for text-editing keyboard shortcuts
         let editSubMenu = {
-            label: 'Edit',
+            label: 'Правка',
             submenu: [{
-                label: 'Undo',
+                label: 'Отменить',
                 accelerator: 'CmdOrCtrl+Z',
                 selector: 'undo:'
             }, {
-                label: 'Redo',
+                label: 'Повторить',
                 accelerator: 'Shift+CmdOrCtrl+Z',
                 selector: 'redo:'
             }, {
                 type: 'separator'
             }, {
-                label: 'Cut',
+                label: 'Вырезать',
                 accelerator: 'CmdOrCtrl+X',
                 selector: 'cut:'
             }, {
-                label: 'Copy',
+                label: 'Копировать',
                 accelerator: 'CmdOrCtrl+C',
                 selector: 'copy:'
             }, {
-                label: 'Paste',
+                label: 'Вставить',
                 accelerator: 'CmdOrCtrl+V',
                 selector: 'paste:'
             }, {
-                label: 'Select All',
+                label: 'Выделить всё',
                 accelerator: 'CmdOrCtrl+A',
                 selector: 'selectAll:'
             }]

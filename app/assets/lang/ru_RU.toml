@@ -1,0 +1,331 @@
+[ejs.app]
+loading = "Запускаем лаунчер…"
+
+[ejs.landing]
+updateAvailableTooltip = "Доступно обновление"
+navigation = "Лаунчер"
+playTitle = "Играть в Minecraft"
+selectedServerLabel = "Выбранный сервер"
+worldPreview = "Пейзаж Лисянска в Minecraft"
+usernamePlaceholder = "Имя игрока"
+usernameEditButton = "Изменить"
+settingsTooltip = "Настройки"
+serverStatus = "Игроки"
+serverStatusPlaceholder = "Проверяем статус…"
+newsButton = "НОВОСТИ"
+launchButton = "Играть"
+launchButtonPlaceholder = "Выбери сервер"
+launchDetails = "Подожди немного…"
+newsNavigationStatus = "{currentPage} из {totalPages}"
+newsErrorLoadSpan = "Ищем новости…"
+newsErrorFailedSpan = "Не удалось загрузить новости"
+newsErrorRetryButton = "Повторить"
+newsErrorNoneSpan = "Новостей пока нет"
+
+[ejs.landing.updates]
+title = "Доступно обновление"
+later = "Позже"
+install = "Установить"
+
+[ejs.login]
+loginCancelText = "Отмена"
+loginSubheader = "Вход в Лисянск"
+loginNameLabel = "Логин"
+loginPasswordLabel = "Пароль аккаунта"
+loginRememberMeText = "Запомнить меня"
+loginButtonText = "Войти"
+accessNote = "Доступ к серверу откроется после одобрения заявки в <a href=\"https://discord.gg/TgrJNZveXc\">Discord</a>"
+
+[ejs.overlay]
+serverSelectHeader = "Доступные серверы"
+serverSelectConfirm = "Выбрать"
+serverSelectCancel = "Отмена"
+
+[ejs.settings]
+navHeaderText = "Настройки"
+navAccount = "Аккаунт"
+navMinecraft = "Minecraft"
+navMods = "Моды"
+navJava = "Java"
+navLauncher = "Лаунчер"
+navAbout = "О лаунчере"
+navUpdates = "Обновления"
+navDone = "Готово"
+tabAccountHeaderText = "Настройки аккаунта"
+tabAccountHeaderDesc = "Управление аккаунтом Lisyansk и скином персонажа."
+lisyanskAccount = "Аккаунт Лисянска"
+authAccountUsername = "Имя игрока"
+authAccountLogOut = "Выйти"
+skinPreview = "Скин персонажа"
+changeSkin = "Сменить скин"
+skinFile = "Файл PNG (64×64 или 64×32)"
+skinModel = "Модель скина"
+skinClassic = "Классическая"
+skinSlim = "С тонкими руками"
+skinCancel = "Отмена"
+skinSave = "Загрузить скин"
+minecraftTabHeaderText = "Настройки Minecraft"
+minecraftTabHeaderDesc = "Параметры запуска игры"
+gameResolutionTitle = "Разрешение игры"
+gameWidthLabel = "Ширина окна"
+gameHeightLabel = "Высота окна"
+launchFullscreenTitle = "Запускать на весь экран"
+autoConnectTitle = "Подключаться к серверу при запуске игры"
+launchDetachedTitle = "Запускать игру независимо от лаунчера"
+launchDetachedDesc = "Если отключить эту настройку, игра закроется вместе с лаунчером."
+tabModsHeaderText = "Настройки модов"
+tabModsHeaderDesc = "Здесь можно включать и отключать моды."
+switchServerButton = "Сменить"
+requiredMods = "Обязательные моды"
+optionalMods = "Дополнительные моды"
+optionalModsSearch = "Поиск по дополнительным модам"
+localMod = "Локальный мод"
+openModsFolder = "Открыть папку"
+tabJavaHeaderText = "Настройки Java"
+tabJavaHeaderDesc = "Расширенные параметры Java"
+memoryTitle = "Оперативная память"
+maxRAM = "Максимум ОЗУ"
+minRAM = "Минимум ОЗУ"
+memoryDesc = "Рекомендуем выделить не менее 3 ГБ. Одинаковые значения минимума и максимума могут уменьшить задержки."
+memoryTotalTitle = "Всего"
+memoryAvailableTitle = "Доступно"
+javaExecutableTitle = "Исполняемый файл Java"
+javaExecSelDialogTitle = "Выбери исполняемый файл Java"
+javaExecSelButtonText = "Выбрать файл"
+javaPathDesc = "Путь должен заканчиваться на <strong>{pathSuffix}</strong>."
+jvmOptsTitle = "Дополнительные параметры JVM"
+launcherTabHeaderText = "Настройки лаунчера"
+launcherTabHeaderDesc = "Хранение файлов и другие параметры"
+dataDirectoryTitle = "Папка данных"
+selectDataDirectory = "Выбери папку данных"
+chooseFolder = "Выбрать папку"
+dataDirectoryDesc = "Здесь хранятся файлы игры и локальные установки Java.<br>Скриншоты и сохранения находятся в папке сборки выбранного сервера."
+aboutTabHeaderText = "О лаунчере"
+aboutTabHeaderDesc = "Сведения о текущей версии и список изменений"
+aboutTitle = "{appName}"
+stableRelease = "Стабильная версия"
+versionText = "Версия "
+sourceGithub = "Код на GitHub"
+support = "Поддержка"
+devToolsConsole = "Консоль разработчика"
+releaseNotes = "Описание версии"
+changelog = "Изменения"
+noReleaseNotes = "Описание пока недоступно"
+viewReleaseNotes = "Открыть описание на GitHub"
+launcherUpdatesHeaderText = "Обновления лаунчера"
+launcherUpdatesHeaderDesc = "Проверка, загрузка и установка обновлений"
+checkForUpdates = "Проверить обновления"
+whatsNew = "Что нового"
+updateReleaseNotes = "Описание обновления"
+
+[ejs.welcome]
+continueButton = "Продолжить"
+
+
+[js.discord]
+playing = "Играет на сервере {server}"
+online = "Игроков онлайн • {online}"
+onlineWithCapacity = "Игроков онлайн • {online}/{max}"
+onlineUnavailable = "Онлайн уточняется"
+
+[js.login]
+confirm = "Подтвердить"
+totp = "Подтверждение входа"
+totpLabel = "Одноразовый код"
+totpHint = "Введи код из приложения для двухфакторной аутентификации или резервный код."
+gamePassword = "Игровой пароль"
+gamePasswordLabel = "Пароль для Minecraft"
+gamePasswordHint = "В кабинете настроен отдельный пароль для игры. Введи его, чтобы продолжить."
+login = "Войти"
+loggingIn = "Входим…"
+success = "Вход выполнен"
+tryAgain = "Повторить"
+
+[js.login.error]
+retryCode = "Код не подошёл. Попробуй ещё раз."
+expiredTitle = "Начни вход заново"
+expiredDesc = "Время подтверждения истекло или код введён неверно слишком много раз."
+gamePasswordTitle = "Неверный игровой пароль"
+gamePasswordDesc = "Проверь отдельный пароль для Minecraft в разделе «Безопасность» личного кабинета."
+limitedTitle = "Слишком много попыток"
+limitedDesc = "Подожди немного и попробуй войти снова."
+invalidValue = "Латинские буквы, цифры и знак _"
+requiredValue = "Заполни поле"
+
+[js.login.error.unknown]
+title = "Ошибка входа"
+desc = "Не удалось войти. Повтори попытку."
+
+[js.landing.launch]
+pleaseWait = "Подожди немного…"
+failureTitle = "Ошибка запуска"
+failureText = "Подробности в консоли (Ctrl + Shift + I)."
+okay = "Понятно"
+
+[js.landing.crash]
+title = "Minecraft аварийно завершился"
+message = "Лаунчер сохранил журнал сбоя в папке crash-reports."
+openReport = "Показать журнал"
+
+[js.landing.selectedAccount]
+noAccountSelected = "Аккаунт не выбран"
+openSettings = "Настройки аккаунта {username}"
+
+[js.landing.selectedServer]
+noSelection = "Сервер не выбран"
+loading = "Загрузка…"
+
+[js.landing.serverStatus]
+checking = "Проверяем статус…"
+unavailable = "Статус недоступен"
+online = "В сети"
+
+[js.landing.systemScan]
+checking = "Проверяем систему…"
+noCompatibleJava = "Подходящая Java не найдена"
+installJavaMessage = "Для игры нужна 64-разрядная Java {major}. Установить её сейчас?"
+installJava = "Установить Java"
+installJavaManually = "Установить вручную"
+javaDownloadPrepare = "Готовим загрузку Java…"
+javaDownloadFailureTitle = "Не удалось скачать Java"
+javaDownloadFailureText = "Проверь подключение. Подробности в консоли (Ctrl + Shift + I)."
+javaRequired = "Для запуска нужна Java"
+javaRequiredMessage = "Установи 64-разрядную Java {major} и укажи путь к ней в настройках лаунчера."
+javaRequiredDismiss = "Понятно"
+javaRequiredCancel = "Назад"
+
+[js.landing.authlibInjector]
+failureTitle = "Ошибка модуля авторизации"
+downloadFailed = "Не удалось скачать authlib-injector. Проверь подключение и повтори попытку."
+badHash = "Контрольная сумма модуля авторизации не совпадает. Повтори загрузку."
+
+[js.landing.downloadJava]
+findJdkFailure = "Не удалось найти дистрибутив OpenJDK."
+javaDownloadCorruptedError = "Контрольная сумма JDK не совпадает. Скачай файл заново."
+extractingJava = "Распаковываем Java…"
+javaInstalled = "Java установлена"
+
+[js.landing.clientImage]
+checking = "Проверяем файлы игры…"
+seeding = "Устанавливаем встроенную сборку…"
+syncingFiles = "Синхронизация файлов клиента — {done}/{total}"
+downloadingBase = "Скачивание ZIP общей базы"
+unpackingBase = "Проверка и распаковка общей базы"
+failureTitle = "Ошибка синхронизации"
+failureText = "Не удалось обновить сборку Minecraft. Подробности в консоли лаунчера."
+syncFailed = "Не удалось синхронизировать файлы с сервером."
+badHash = "Контрольная сумма файла не совпадает."
+badEntry = "В списке файлов сборки обнаружена некорректная запись."
+
+[js.landing.dlAsync]
+loadingServerInfo = "Загружаем данные сервера…"
+fatalError = "Критическая ошибка"
+unableToLoadDistributionIndex = "Не удалось загрузить список сборок. Подробности в консоли (Ctrl + Shift + I)."
+pleaseWait = "Подожди немного…"
+errorDuringLaunchTitle = "Ошибка запуска"
+errorDuringLaunchText = "При запуске игры произошла непредвиденная ошибка."
+seeConsoleForDetails = "Подробности в консоли (Ctrl + Shift + I)."
+validatingFileIntegrity = "Проверяем целостность файлов…"
+errorDuringFileVerificationTitle = "Ошибка проверки файлов"
+downloadingFiles = "Загружаем файлы…"
+errorDuringFileDownloadTitle = "Ошибка загрузки файлов"
+preparingToLaunch = "Готовимся к запуску…"
+launchingGame = "Запускаем игру…"
+launchWrapperNotDownloaded = "Не удалось скачать LaunchWrapper. Без него игра не запустится. <a href=\"https://github.com/Gr00ss/lisyansk-launcher/issues\">Сообщить об ошибке</a>"
+doneEnjoyServer = "Подключаемся к Лисянску…"
+checkConsoleForDetails = "Подробности в консоли (Ctrl + Shift + I)."
+
+[js.landing.news]
+checking = "Ищем новости…"
+
+[js.overlay]
+dismiss = "Закрыть"
+
+[js.settings.fileSelectors]
+executables = "Исполняемые файлы"
+allFiles = "Все файлы"
+
+[js.settings.authAccountLogout]
+title = "Выйти из аккаунта?"
+message = "Чтобы снова играть, потребуется войти в аккаунт."
+confirmButton = "Выйти"
+cancelButton = "Отмена"
+failureTitle = "Не удалось выйти из аккаунта"
+
+[js.settings.saveError]
+title = "Не удалось сохранить настройки"
+serverTitle = "Не удалось сменить сервер"
+details = "Проверь сообщения в консоли лаунчера и повтори попытку."
+acknowledge = "Понятно"
+[js.settings.skin]
+loading = "Загрузка скина…"
+empty = "Скин ещё не загружен."
+previewFailed = "Не удалось показать скин."
+uploading = "Загрузка скина на сервер…"
+saved = "Скин обновлён."
+invalidImage = "Выбери корректный PNG размером 64×64 или 64×32."
+sessionExpired = "Сессия истекла. Войди в аккаунт снова."
+uploadDenied = "Сервер запретил загрузку скина для этого аккаунта."
+profileUnavailable = "Сервер не нашёл профиль или маршрут загрузки."
+uploadFailed = "Не удалось загрузить скин. Попробуй ещё раз."
+
+[js.settings.mods]
+listLocalModsError = "Не удалось прочитать папку модов выбранного сервера."
+toggleLocalModErrorTitle = "Не удалось изменить локальный мод"
+toggleLocalModErrorDetails = "Проверь доступ к файлу и наличие его второй копии. Закрой Minecraft, если игра использует этот файл."
+openFolderErrorTitle = "Не удалось открыть папку модов"
+openFolderErrorDetails = "Проверь доступ лаунчера к папке сборки выбранного сервера."
+noMatches = "По запросу ничего не найдено."
+noOptionalMods = "На сервере нет дополнительных модов."
+
+[js.settings.serverListing]
+mainServer = "Основной сервер"
+minecraftVersion = "Версия Minecraft"
+launcherVersion = "Версия лаунчера"
+
+[js.settings.java]
+selectedJava = "Выбрана Java {version} ({vendor})"
+invalidSelection = "Выбери другой файл"
+
+[js.settings.about]
+preReleaseTitle = "Предварительная версия"
+stableReleaseTitle = "Стабильная версия"
+releaseNotesFailed = "Не удалось загрузить описание версии."
+
+[js.settings.updates]
+portableTitle = "Портативная версия"
+portableDownloadButton = "Скачать установщик"
+newReleaseTitle = "Доступно обновление"
+promptText = "Доступна версия {version}. Скачать и установить обновление лаунчера?"
+currentVersionTitle = "Текущая версия лаунчера"
+updateErrorTitle = "Не удалось проверить или загрузить обновление"
+downloadingProgress = "Загрузка обновления — {percent}%"
+downloadButton = "Скачать обновление"
+latestVersionTitle = "Установлена последняя версия"
+checkForUpdatesButton = "Проверить обновления"
+checkingForUpdatesButton = "Проверка обновлений…"
+installNowButton = "Установить обновление"
+closeGameButton = "Закрой Minecraft для установки обновления"
+
+[js.auth.lisyansk.error]
+invalidCredentialsTitle = "Неверный логин или пароль"
+invalidCredentialsDesc = "Проверь логин и пароль от личного кабинета."
+noProfileTitle = "Персонаж не найден"
+noProfileDesc = "В этом аккаунте нет персонажа Minecraft. Обратись к администрации в Discord."
+unsupportedAccountTitle = "Аккаунт не поддерживается"
+unsupportedAccountDesc = "Используй аккаунт Лисянска."
+unknownTitle = "Ошибка входа"
+unknownDesc = "Не удалось войти. Повтори попытку."
+unreachableTitle = "Сервер входа недоступен"
+unreachableDesc = "Проверь подключение к интернету и повтори попытку."
+
+[js.uibinder.startup]
+fatalErrorTitle = "Не удалось загрузить список сборок"
+fatalErrorMessage = "Нет связи с сервером, а локальная копия списка сборок отсутствует. Проверь подключение к интернету и перезапусти лаунчер."
+closeButton = "Закрыть"
+
+[js.uibinder.validateAccount]
+failedMessageTitle = "Сессия истекла"
+failedMessage = "Не удалось продлить сессию <strong>{account}</strong>. Войди снова."
+loginButton = "Войти"
+

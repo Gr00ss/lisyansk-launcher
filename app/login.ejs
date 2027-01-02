@@ -22,6 +22,13 @@
                 </div>
                 <input id="loginPassword" class="ui-input" type="password" autocomplete="current-password" aria-describedby="loginPasswordError">
             </div>
+            <div class="login-field" id="loginChallenge" hidden>
+                <label for="loginFactor" id="loginFactorLabel"></label>
+                <p id="loginFactorHint"></p>
+                <input class="ui-input" id="loginFactor" type="text" autocomplete="one-time-code" maxlength="64" autocapitalize="off" spellcheck="false" aria-describedby="loginFactorHint loginFactorError">
+                <span id="loginFactorError" class="login-error" aria-live="polite"></span>
+                <button class="ui-glass" id="loginBack" type="button">Вернуться к логину</button>
+            </div>
             <label id="checkmarkContainer" class="login-remember">
                 <input id="loginRememberOption" type="checkbox" checked>
                 <span><%= lang('login.loginRememberMeText') %></span>

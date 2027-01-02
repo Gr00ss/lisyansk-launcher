@@ -28,7 +28,7 @@ const unknownError = () => ({
  * @param {string} password Account password.
  * @returns {Promise<Object>} The authenticated account object.
  */
-exports.addLisyanskAccount = async function(username, password) {
+exports.addLisyanskAccount = async function(username, password, proof, remember = true) {
     try {
         let clientToken = ConfigManager.getClientToken()
         if (!clientToken) {
@@ -36,7 +36,9 @@ exports.addLisyanskAccount = async function(username, password) {
             ConfigManager.setClientToken(clientToken)
         }
 
-        const session = await Minecrauth.authenticate(username, password, clientToken)
+        const session = await Minecrauth.authenticate(username, password, clientToken, proof)
+        if(session.challenge) return session
+        ConfigManager.rememberLogin(remember)
 
         const ret = ConfigManager.addLisyanskAuthAccount(
             session.uuid,
@@ -49,7 +51,7 @@ exports.addLisyanskAccount = async function(username, password) {
         ConfigManager.save()
         return ret
     } catch (err) {
-        log.error('Login failed', err)
+        log.error('Login failed', err?.kind)
         throw (err && err.displayable) ? err : unknownError()
     }
 }

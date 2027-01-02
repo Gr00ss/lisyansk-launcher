@@ -108,8 +108,13 @@ let config = null
 /**
  * Save the current configuration to a file.
  */
+let rememberLogin = true
+exports.rememberLogin = function(value){
+    rememberLogin = value
+}
 exports.save = function(){
-    fs.writeFileSync(configPath, JSON.stringify(config, null, 4), 'UTF-8')
+    const saved = rememberLogin ? config : { ...config, selectedAccount: null, authenticationDatabase: {}, clientToken: null }
+    fs.writeFileSync(configPath, JSON.stringify(saved, null, 4), 'UTF-8')
 }
 
 /**

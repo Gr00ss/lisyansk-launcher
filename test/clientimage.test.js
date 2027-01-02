@@ -40,7 +40,13 @@ test('clean sync uses one base ZIP, then a server switch only fetches its own mi
             BUNDLED_CLIENT_DIR: path.join(root, 'empty-bundle'), SERVERS: servers, getServer: id => servers.find(server => server.id === id) }
     }
     for (const [name, exports] of Object.entries(mocks)) {
-        require.cache[require.resolve(js + name)] = { exports }
+        const key = require.resolve(js + name)
+        const previous = require.cache[key]
+        require.cache[key] = { exports }
+        t.after(() => {
+            if(previous) require.cache[key] = previous
+            else delete require.cache[key]
+        })
     }
     const client = require('../app/assets/js/clientimage')
     const archive = new AdmZip()

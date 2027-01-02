@@ -17,7 +17,47 @@ const loginButton           = document.getElementById('loginButton')
 const loginButtonLabel      = document.getElementById('loginButtonLabel')
 const loginForm             = document.getElementById('loginForm')
 
-const loginLogger = LoggerUtil.getLogger('Lisyansk Login')
+const factorBox = document.getElementById('loginChallenge')
+const factorInput = document.getElementById('loginFactor')
+const factorBack = document.getElementById('loginBack')
+const factorError = document.getElementById('loginFactorError')
+let challenge = null
+let challengeTimeout
+
+function nextStep(next){
+    clearTimeout(challengeTimeout)
+    challenge = next
+    const game = next?.step === 'gamePassword'
+    factorInput.value = ''
+    factorBox.hidden = !next
+    loginForm.classList.toggle('second-step', !!next)
+    factorInput.type = game ? 'password' : 'text'
+    factorInput.maxLength = game ? 1024 : 64
+    factorInput.autocomplete = game ? 'current-password' : 'one-time-code'
+    document.getElementById('loginSubheader').textContent = next ?
+        Lang.queryJS('login.' + next.step) : Lang.queryEJS('login.loginSubheader')
+    if(next){
+        if(game) loginPassword.value = ''
+        document.getElementById('loginFactorLabel').textContent = Lang.queryJS('login.' + next.step + 'Label')
+        document.getElementById('loginFactorHint').textContent = Lang.queryJS('login.' + next.step + 'Hint')
+        challengeTimeout = setTimeout(() => {
+            if(!submitting) factorBack.click()
+        }, 300000)
+    }
+    setLoginError(factorInput, factorError, next?.retry ? Lang.queryJS('login.error.retryCode') : '')
+    formDisabled(false)
+    setLoginState(next ? 'confirm' : 'login')
+    if(next) factorInput.focus()
+}
+factorBack.onclick = () => {
+    loginPassword.value = ''
+    nextStep(null)
+    loginPassword.focus()
+}
+factorInput.addEventListener('input', () => {
+    setLoginError(factorInput, factorError, '')
+    updateLoginButton()
+})
 
 // Control variables.
 let submitting = false
@@ -39,7 +79,7 @@ function isUsernameValid(){
 }
 
 function updateLoginButton(){
-    loginButton.disabled = submitting || !isUsernameValid() || !loginPassword.value
+    loginButton.disabled = submitting || !isUsernameValid() || !(challenge ? factorInput.value.trim() : loginPassword.value)
 }
 
 function validateLoginUsername(){
@@ -75,13 +115,15 @@ function setLoginState(state){
 function formDisabled(v){
     submitting = v
     loginCancelButton.disabled = v
-    loginUsername.disabled = v
-    loginPassword.disabled = v
+    factorInput.disabled = factorBack.disabled = v
+    loginUsername.disabled = v || !!challenge
+    loginPassword.disabled = v || !!challenge
     loginRememberOption.disabled = v
     updateLoginButton()
 }
 
 function resetLoginFields(){
+    nextStep(null)
     loginUsername.value = ''
     loginPassword.value = ''
     setLoginError(loginUsername, loginNameError, '')
@@ -114,13 +156,20 @@ loginCancelButton.onclick = () => {
 
 loginForm.addEventListener('submit', event => {
     event.preventDefault()
-    if(submitting || !isUsernameValid() || !loginPassword.value){
+    if(submitting || !isUsernameValid() || !(challenge ? factorInput.value.trim() : loginPassword.value)){
         return
     }
     formDisabled(true)
     setLoginState('loggingIn')
 
-    AuthManager.addLisyanskAccount(loginUsername.value.trim(), loginPassword.value).then((value) => {
+    const game = challenge?.step === 'gamePassword'
+    const proof = challenge ? { challenge: challenge.challenge, code: game ? undefined : factorInput.value.trim() } : undefined
+    AuthManager.addLisyanskAccount(loginUsername.value.trim(), game ? factorInput.value : loginPassword.value,
+        proof, loginRememberOption.checked).then((value) => {
+        if(value.challenge) return nextStep(value)
+        clearTimeout(challengeTimeout)
+        factorInput.value = loginPassword.value = ''
+        challenge = null
         updateSelectedAccount(value)
         setLoginState('success')
         setTimeout(() => {
@@ -137,7 +186,9 @@ loginForm.addEventListener('submit', event => {
             })
         }, 1000)
     }).catch((displayableError) => {
-        setLoginState('login')
+        loginPassword.value = ''
+        nextStep(null)
+        formDisabled(true)
 
         const isDisplayable = displayableError
             && displayableError.displayable === true
@@ -145,10 +196,8 @@ loginForm.addEventListener('submit', event => {
 
         let actualDisplayableError
         if(isDisplayable) {
-            loginLogger.error('Error while logging in.', displayableError)
             actualDisplayableError = displayableError
         } else {
-            loginLogger.error('Unhandled error during login.', displayableError)
             actualDisplayableError = Lang.queryJS('login.error.unknown')
         }
 

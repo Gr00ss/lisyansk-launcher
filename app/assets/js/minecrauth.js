@@ -51,6 +51,13 @@ function makeError(res) {
         msg = res.statusMessage
     }
 
+    const specific = res?.statusCode === 429 ? 'limited' :
+        code === 'ChallengeExpired' ? 'expired' : code === 'InvalidGamePassword' ? 'gamePassword' : null
+    if(specific) return {
+        displayable: true, kind: specific,
+        title: Lang.queryJS('login.error.' + specific + 'Title'),
+        desc: Lang.queryJS('login.error.' + specific + 'Desc')
+    }
     const lower = String(msg).toLowerCase()
     if (lower.includes('invalid credential') || lower.includes('invalid username or password') || lower.includes('wrong password')) {
         return {
@@ -77,12 +84,12 @@ function makeError(res) {
         }
     }
 
-    log.error('Minecrauth error', res?.statusCode, code, msg)
+    log.error('Minecrauth error', res?.statusCode)
     return {
         displayable: true,
         kind: 'unknown',
         title: Lang.queryJS('auth.lisyansk.error.unknownTitle'),
-        desc: msg
+        desc: Lang.queryJS('auth.lisyansk.error.unknownDesc')
     }
 }
 
@@ -173,16 +180,23 @@ exports.uploadSkin = async function (uuid, accessToken, png, model) {
  *
  * @returns {Promise<{accessToken, clientToken, uuid, displayName}>}
  */
-exports.authenticate = async function (username, password, clientToken) {
+exports.authenticate = async function (username, password, clientToken, proof) {
     try {
         const res = await loginRequest(client, Config, {
             agent: { name: 'Minecraft', version: 1 },
             username,
             password,
+            challenge: proof?.challenge,
+            code: proof?.code,
             clientToken: clientToken || exports.newClientToken(),
             requestUser: true
         })
 
+        const data = parseBody(res)
+        if (res.statusCode === 401 && data?.error === 'LauncherChallenge' &&
+            ['totp', 'gamePassword'].includes(data.step) && /^[a-f0-9]{64}$/.test(data.challenge)) {
+            return { challenge: data.challenge, step: data.step, retry: !!data.retry }
+        }
         if (res.statusCode < 200 || res.statusCode >= 300) {
             throw makeError(res)
         }

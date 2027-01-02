@@ -1106,3 +1106,12 @@
         display: none;
     }
 }
+
+#loginChallenge[hidden],
+#loginForm.second-step > .login-field:not(#loginChallenge),
+#loginForm.second-step #checkmarkContainer,
+#loginForm.second-step .login-disclaimer { display: none; }
+#loginChallenge { display: grid; gap: 12px; }
+#loginFactorHint { line-height: 1.5; margin: 0; font-size: 14px; }
+#loginFactor { font-size: 19px; letter-spacing: .08em; }
+#loginBack { justify-self: start; padding: 8px 14px; }
